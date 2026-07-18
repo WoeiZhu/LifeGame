@@ -59,7 +59,8 @@
     align-items:center;justify-content:center;z-index:50;padding:16px}
   .overlay[hidden]{display:none}
   .dialog{background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    padding:20px;width:100%;max-width:400px}
+    padding:20px;width:100%;max-width:400px;max-height:85vh;max-height:85dvh;
+    overflow-y:auto;-webkit-overflow-scrolling:touch}
   .dialog h3{margin:0 0 4px;font-size:18px}
   .dialog .meta{color:var(--dim);font-size:13px;margin-bottom:14px}
   .qtyrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
@@ -228,42 +229,29 @@
   <div class="dialog" style="max-width:460px">
     <h3>玩法說明</h3>
     <div class="help">
-      <p>你重生了。帶著上一世對市場的<b>模糊記憶</b>，目標是在 <b>50 年</b>內把 10 萬本金滾成最大財富。</p>
-      <h4>🎮 基本操作</h4>
+      <p>你重生了，帶著上一世的<b>模糊記憶</b>。50 年內把 10 萬本金滾成最大財富，第 50 年結算人生評價（F～S 級）。</p>
+      <h4>🎮 怎麼玩</h4>
       <ul>
-        <li>畫面上方是你的<b>現金、持股市值、總資產</b>。</li>
-        <li>股市表點 <span class="buy" style="padding:1px 7px">買</span> / <span class="sell" style="padding:1px 7px">賣</span> 會跳出交易視窗，可直接輸入股數或用 <kbd>一半</kbd><kbd>全部</kbd> 快捷。</li>
-        <li>決定好後按 <b>「推進到下一年 ▶」</b>，時間前進一年、股價更新。</li>
-        <li>撐到第 50 年會結算總資產與人生評價（F～S 級）。</li>
+        <li>上方三個分頁：<b>📈 股市／🏠 房地產／🚀 創業</b>，自由配置資金。</li>
+        <li>決定好後按<b>「推進到下一年 ▶」</b>。</li>
+        <li>右側（手機在下方）的<b>記憶提示</b>會透露未來走勢——但<b>不完全準確</b>，別全押身家。</li>
       </ul>
-      <h4>💭 記憶提示</h4>
+      <h4>📈 股市</h4>
       <ul>
-        <li>右側會給你對某些股票<b>未來走勢的模糊印象</b>（狂飆／上漲／盤整／走跌／崩盤）。</li>
-        <li>記憶<b>不完全準確</b>，偶爾會一片空白——別全押身家。</li>
+        <li>買賣有手續費與證交稅；<b>寶島五十</b>（ETF，第 29 年上市）每年<b>配息 3% 現金</b>。</li>
+        <li>早年標的很少——那段時間靠房子和創業。</li>
       </ul>
-      <h4>🏠 房地產（槓桿）</h4>
+      <h4>🏠 房地產（高雄實價）</h4>
       <ul>
-        <li>房價採<b>高雄市實價登錄</b>中位每坪單價（2012 前以房價指數回推）。</li>
-        <li>買房可選<b>全額現金</b>或<b>貸款八成</b>（年息 2%，20 年<b>本利攤還</b>）。槓桿讓漲幅放大，但早年租金可能付不起年付金，<b>現金流會是負的</b>——小心透支。</li>
-        <li>持有期間每年收<b>租金</b>、繳<b>房貸年付金</b>（含本金，貸款餘額逐年下降）。</li>
-        <li>買進含契稅代書約 <b>2%</b>；賣出含仲介與稅約 <b>5%</b>，並一次清償貸款餘額。</li>
-        <li>早年（前 20 幾年）股市標的稀少，<b>房地產正好是這段時間的主戰場</b>。</li>
+        <li>買房選<b>全額現金</b>或<b>貸款八成</b>（2%、20 年本利攤還）。槓桿放大漲幅，但早年租金付不起年付金，<b>現金流會是負的</b>——小心透支。</li>
+        <li>每年自動收租、繳房貸；賣出扣 5% 費用並清償貸款。</li>
       </ul>
-      <h4>🚀 創業風口</h4>
+      <h4>🚀 創業</h4>
       <ul>
-        <li>每 <b>5 年一個時代風口</b>（成衣代工→電子代工→號子→電腦行→網咖→達康→手搖飲→App→外送→AI），一個時代只有一次機會。</li>
-        <li>投入資金有<b>時代規模上限</b>，開辦費 <b>10%</b> 直接燒掉；同時只能經營<b>一個</b>事業，但風口內可<b>加碼展店</b>（吃剩餘上限）。</li>
-        <li>事業每年隨劇本成長（有雜訊），<b>風口結束自動變現</b>；提前頂讓打 <b>85 折</b>。</li>
-        <li>記憶會告訴你哪波是真金、哪波是<b class="warn">地雷</b>——聽話，有一波真的別碰。</li>
+        <li>每 <b>5 年一個風口</b>，一個時代一次機會；投入有上限、開辦費 10%，風口內可<b>加碼展店</b>。</li>
+        <li>風口結束自動變現，提前頂讓打 85 折。</li>
+        <li>記憶會指出哪波是真金、哪波是<b class="warn">地雷</b>——有一波真的別碰。</li>
       </ul>
-      <h4>💰 股市交易成本（越真實）</h4>
-      <ul>
-        <li>買進：手續費 <b>0.1425%</b>。賣出：手續費 <b>0.1425%</b> ＋ 證交稅 <b>0.3%</b>。</li>
-        <li>個股股價為<b>還原權息</b>（報酬已含股利），不另配息。</li>
-        <li><b>寶島五十</b>（ETF，第 29 年上市）追蹤大盤，每年<b>配息 3% 現金</b>入帳，適合當提款機。</li>
-      </ul>
-      <h4>📈 小提醒</h4>
-      <ul><li>早年（約前 20 年）台股標的很少，是刻意設計——之後會加入房地產與創業途徑。</li></ul>
     </div>
     <div class="actions" style="margin-top:14px">
       <button id="help-close" style="flex:1;padding:11px">開始遊戲</button>
