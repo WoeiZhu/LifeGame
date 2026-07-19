@@ -86,16 +86,56 @@
   .tab.active{color:var(--txt);border-color:var(--accent);background:var(--panel2)}
   .dot{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
   .steps button.active{border-color:var(--accent);color:var(--txt);background:var(--panel)}
+  /* 成就 / 人生系統 */
+  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:80;
+    background:linear-gradient(90deg,#3a2f10,#5b4a17);border:1px solid var(--gold);
+    color:var(--gold);border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;
+    box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pop .3s ease}
+  @keyframes pop{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
+  .achlist{display:grid;gap:8px}
+  .achrow{display:flex;gap:10px;align-items:center;background:var(--panel2);
+    border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+  .achrow.locked{opacity:.45}
+  .achrow .ico{font-size:22px;width:26px;text-align:center}
+  .achrow .t{flex:1}
+  .achrow .t .n{font-weight:700}
+  .achrow .t .d{color:var(--dim);font-size:12px}
+  .achrow .p{color:var(--gold);font-weight:700;font-size:13px;white-space:nowrap}
+  .picks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .pcard{flex:1;min-width:120px;max-width:150px;background:var(--panel2);
+    border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:center}
+  .pcard:hover{border-color:var(--accent)}
+  .pcard.sel{border-color:var(--gold)}
+  .pcard img{width:100%;border-radius:9px;display:block;aspect-ratio:4/5;object-fit:cover;background:var(--panel)}
+  .pcard .pn{font-weight:700;margin-top:6px;font-size:14px}
+  .pcard .pd{color:var(--dim);font-size:11px;line-height:1.4;margin-top:2px}
+  .lifecard{display:flex;gap:12px;align-items:center;background:var(--panel2);
+    border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}
+  .lifecard img{width:78px;height:97px;border-radius:9px;object-fit:cover;background:var(--panel)}
+  .lifecard .info{flex:1}
+  .lifecard .info .nm{font-weight:700;font-size:15px}
+  .lifecard .info .ln{color:var(--dim);font-size:12px;margin-top:2px}
+  .kidrow{display:flex;justify-content:space-between;align-items:center;gap:8px;
+    background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:13px}
+  .kidrow .kbadge{font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--line)}
+  .reunion-rank{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
+  .reunion-rank.me{background:var(--panel2);border-radius:7px;font-weight:700}
+  .lotto-box{text-align:center}
+  .lotto-num{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;
+    background:var(--panel);border:1px solid var(--gold);color:var(--gold);font-weight:700;margin:3px}
 </style>
 </head>
 <body>
 <div class="wrap" id="app">
   <div class="topline">
     <div>
-      <h1>重生：帶著記憶賺大錢 <span class="badge">Phase 4 · 打磨</span></h1>
-      <div class="sub">你死後重生，帶著上一世的模糊記憶。50 年內，靠股市、房地產與創業盡情賺錢吧。</div>
+      <h1>重生：帶著記憶賺大錢 <span class="badge">Phase 5 · 人生</span></h1>
+      <div class="sub">你死後重生，帶著上一世的模糊記憶。從 20 歲起的 50 年，盡情賺錢、成家、拚成就吧。</div>
     </div>
-    <button class="ghost" id="help-btn">❔ 玩法說明</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="ghost" id="ach-btn">🏆 成就 <span id="ach-count">0</span></button>
+      <button class="ghost" id="help-btn">❔ 玩法說明</button>
+    </div>
   </div>
 
   <div class="bar">
@@ -113,6 +153,7 @@
         <button class="tab active" data-tab="stock">📈 股市</button>
         <button class="tab" data-tab="prop">🏠 房地產</button>
         <button class="tab" data-tab="biz">🚀 創業<span class="dot" id="biz-dot" hidden></span></button>
+        <button class="tab" data-tab="life">👨‍👩‍👧 人生<span class="dot" id="life-dot" hidden></span></button>
       </div>
 
       <div id="pane-stock">
@@ -138,6 +179,21 @@
         <div class="card">
           <h2>🚀 創業風口 · 每個時代一次機會</h2>
           <div id="biz-box"></div>
+        </div>
+      </div>
+
+      <div id="pane-life" hidden>
+        <div class="card" style="margin-bottom:14px">
+          <h2>💑 伴侶</h2>
+          <div id="partner-box"></div>
+        </div>
+        <div class="card" style="margin-bottom:14px">
+          <h2>👶 孩子</h2>
+          <div id="kids-box"></div>
+        </div>
+        <div class="card">
+          <h2>🎰 樂透 · 台灣威力彩（擬）</h2>
+          <div id="lotto-box"></div>
         </div>
       </div>
 
@@ -224,6 +280,55 @@
   </div>
 </div>
 
+<!-- 成就 -->
+<div class="overlay" id="ach-modal" hidden>
+  <div class="dialog" style="max-width:460px">
+    <h3>🏆 成就 <span class="gold" id="ach-pts-title"></span></h3>
+    <div class="meta">成就點數是同學會較量的分數。</div>
+    <div class="achlist" id="ach-list"></div>
+    <div class="actions" style="margin-top:14px">
+      <button id="ach-close" style="flex:1;padding:11px">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 同學會 -->
+<div class="overlay" id="reunion-modal" hidden>
+  <div class="dialog" style="max-width:440px">
+    <div id="reunion-body"></div>
+  </div>
+</div>
+
+<!-- 伴侶挑選 -->
+<div class="overlay" id="partner-modal" hidden>
+  <div class="dialog" style="max-width:480px">
+    <h3>💘 緣分來了</h3>
+    <div class="meta">介紹了幾位對象，第一印象如下——挑一位交往看看？（真實個性要相處才知道）</div>
+    <div class="picks" id="partner-picks"></div>
+    <div class="actions" style="margin-top:16px">
+      <button class="ghost" id="partner-cancel">再等等</button>
+      <button class="buy" id="partner-confirm" disabled>就決定是你了 💍</button>
+    </div>
+  </div>
+</div>
+
+<!-- 新生兒 -->
+<div class="overlay" id="baby-modal" hidden>
+  <div class="dialog" style="max-width:420px">
+    <div id="baby-body"></div>
+  </div>
+</div>
+
+<!-- 樂透開獎 -->
+<div class="overlay" id="lotto-modal" hidden>
+  <div class="dialog" style="max-width:400px">
+    <div id="lotto-result"></div>
+    <div class="actions" style="margin-top:14px">
+      <button id="lotto-close" style="flex:1;padding:11px">好</button>
+    </div>
+  </div>
+</div>
+
 <!-- 玩法說明 -->
 <div class="overlay" id="help-modal" hidden>
   <div class="dialog" style="max-width:460px">
@@ -251,6 +356,14 @@
         <li>每 <b>5 年一個風口</b>，一個時代一次機會；投入有上限、開辦費 10%，風口內可<b>加碼展店</b>。</li>
         <li>風口結束自動變現，提前頂讓打 85 折。</li>
         <li>記憶會指出哪波是真金、哪波是<b class="warn">地雷</b>——有一波真的別碰。</li>
+      </ul>
+      <h4>👨‍👩‍👧 人生（新）</h4>
+      <ul>
+        <li><b>成就</b>：達成里程碑得點數，右上角 🏆 可查看——點數是同學會較量的分數。</li>
+        <li><b>同學會</b>：20 歲起每 10 年一次，可選去或不去。赴約比成就點數分獎金池，越後期池越大（上看 5000 萬），奪冠再拿成就。</li>
+        <li><b>伴侶</b>：挑一位對象結婚，<b>真實個性婚後才知</b>。財神帶財、掃把星帶衰，會影響<b>創業</b>成敗；離婚損失淨值 20%。</li>
+        <li><b>孩子</b>：婚後每年有機會生（含機率雙胞胎）。<b>富養</b>能力強但易寵壞、<b>窮養</b>有骨氣。成年後會賺錢孝親、平凡自立、或變<b class="warn">敗家子</b>吸血（可花錢補救，成功率低）。會賺錢的可<b>指定接班人</b>，結局評價 +10%。</li>
+        <li><b>樂透</b>：長期期望是負的，但每 10 年記憶會想起<b>明牌年</b>，那年進場頭獎機會大增。</li>
       </ul>
     </div>
     <div class="actions" style="margin-top:14px">
@@ -356,11 +469,103 @@ const SCENARIOS = [
 ];
 const scnOfYear = y => SCENARIOS.find(s=> y>=s.start && y<=s.start+4);
 
+// ================= Phase 5：人生系統 =================
+const ageOf = gy => 19 + gy;            // 第1年=20歲
+
+// ---- 成就 ----
+const ACHIEVEMENTS = [
+  {id:'m1',   ico:'💰', name:'第一桶金',   pts:5,  desc:'總資產首破 100 萬',    chk:()=>netWorth()>=1_000_000},
+  {id:'m2',   ico:'🤑', name:'千萬富翁',   pts:15, desc:'總資產首破 1000 萬',   chk:()=>netWorth()>=10_000_000},
+  {id:'m3',   ico:'🏦', name:'億萬身家',   pts:40, desc:'總資產首破 1 億',      chk:()=>netWorth()>=100_000_000},
+  {id:'biz10',ico:'🐷', name:'風口飛豬',   pts:20, desc:'單一事業現值達投入的 10 倍', chk:()=>G.biz && G.biz.value>=G.biz.invested*10},
+  {id:'ll3',  ico:'🏘️', name:'包租公',     pts:15, desc:'同時持有 3 間房產',    chk:()=>G.props.length>=3},
+  {id:'ll5',  ico:'🏙️', name:'房產大亨',   pts:30, desc:'同時持有 5 間房產',    chk:()=>G.props.length>=5},
+  {id:'dodge',ico:'🕳️', name:'躲過達康',   pts:15, desc:'達康狂潮落幕，你毫髮無傷', chk:()=>G.year>30 && !G.flags.dotcomHurt},
+  {id:'wed',  ico:'💍', name:'成家',       pts:10, desc:'步入婚姻',             chk:()=>!!G.partner},
+  {id:'kid',  ico:'👶', name:'為人父母',   pts:10, desc:'迎接第一個孩子',       chk:()=>G.kids.length>0},
+  {id:'good', ico:'🎓', name:'虎父無犬子', pts:25, desc:'養出一個會賺錢的孩子', chk:()=>G.kids.some(k=>k.outcome==='earner')},
+  {id:'heir', ico:'👑', name:'後繼有人',   pts:20, desc:'指定一位接班人',       chk:()=>!!G.successor},
+  {id:'jack', ico:'🎰', name:'天選之人',   pts:30, desc:'中過樂透頭獎',         chk:()=>G.lotto.jackpotHit},
+  {id:'champ',ico:'🏆', name:'同學會之光', pts:25, desc:'在同學會奪得第一',     chk:()=>G.flags.reunionChamp},
+  {id:'survive',ico:'🎂',name:'圓滿一生',  pts:15, desc:'走完 50 年人生',       chk:()=>G.year>=DATA.meta.gameYears},
+];
+function achPtsTotal(){ let p=0; for(const a of ACHIEVEMENTS) if(G.ach[a.id]) p+=a.pts; return p; }
+function checkAchievements(){
+  for(const a of ACHIEVEMENTS){
+    if(!G.ach[a.id] && a.chk && a.chk()){
+      G.ach[a.id]=true;
+      pushLog("🏆 解鎖成就「"+a.name+"」（+"+a.pts+" 點）");
+      toast("🏆 成就解鎖：" + a.name + "  +" + a.pts);
+    }
+  }
+}
+function toast(msg){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 2600);
+}
+
+// ---- 同學會 ----（每 10 年，比成就點數；獎金池後期大，上限 5000 萬）
+const REUNIONS = [
+  {year:11, age:30, pool: 5_000_000,  npcMax:25},
+  {year:21, age:40, pool:15_000_000,  npcMax:55},
+  {year:31, age:50, pool:30_000_000,  npcMax:95},
+  {year:41, age:60, pool:50_000_000,  npcMax:140},
+];
+const REUNION_SHARE=[0.50,0.28,0.15,0.07,0.03,0]; // 依名次分獎金池
+const reunionOfYear = y => REUNIONS.find(r=>r.year===y);
+
+// ---- 伴侶 ----
+const IMG_BASE = "assets/partners/";
+const PERSONALITIES = [
+  {id:'jinx', name:'掃把星',   luck:-1, biz:-0.08, desc:'衰事跟著跑，創業老踩雷'},
+  {id:'plain',name:'平凡',     luck: 0, biz: 0.00, desc:'不帶財也不帶衰，安穩過日子'},
+  {id:'lucky',name:'小旺',     luck: 1, biz: 0.05, desc:'偶爾帶點好運，事業順一些'},
+  {id:'god',  name:'財神附體', luck: 2, biz: 0.12, desc:'財運亨通，連地雷都能踩成黃金'},
+];
+// 個性抽樣權重：平凡最常見，財神最罕見
+const PERS_WEIGHT=[2,4,3,1];
+const pnames={
+  boy:["志明","家豪","俊傑","建宏","宗翰","冠廷","承恩"],
+  girl:["淑芬","雅婷","怡君","美玲","佳穎","心怡","詩涵"]
+};
+const VIBES=["笑起來很療癒","講話直來直往","看起來很顧家","有點神秘難懂",
+  "精打細算型","不折不扣樂天派","文靜內斂","活力充沛","談吐很有想法","略帶迷糊的可愛"];
+function partnerImg(gender,n){ return IMG_BASE+"partner_"+gender+"_"+String(n).padStart(2,'0')+".webp"; }
+function pickWeighted(weights){
+  const s=weights.reduce((a,b)=>a+b,0); let r=Math.random()*s;
+  for(let i=0;i<weights.length;i++){ if((r-=weights[i])<0) return i; } return weights.length-1;
+}
+function partnerLuckBiz(){ return G.partner ? PERSONALITIES.find(p=>p.id===G.partner.pers).biz : 0; }
+function partnerLuck(){ return G.partner ? PERSONALITIES.find(p=>p.id===G.partner.pers).luck : 0; }
+const FAMILY_COST = 80000;  // 婚後每年基本家庭開銷
+
+// ---- 孩子 ----
+const RICH_COST=300000, POOR_COST=60000;   // 每年養育成本
+const REDEEM_COST=3_000_000, REDEEM_PROB=0.25; // 家產補救敗家子
+const kidNames=["小寶","阿福","妞妞","小傑","晴晴","阿豪","貝貝","小安","team囡","阿哲"];
+function kidIncome(k){ return Math.round(300000*(1+k.abil/20))*(k.successor?1.5:1); }
+
+// ---- 樂透 ----
+const LOTTO_COST=100;   // 每注
+function drawTicket(boosted){
+  const pj = boosted?0.02:0.0000002;
+  if(Math.random()<pj) return 'JACK';
+  const x=Math.random();
+  if(x<0.00001) return 1000000;
+  if(x<0.001)   return 10000;
+  if(x<0.02)    return 500;
+  if(x<0.08)    return 100;
+  return 0;
+}
+
 // ---- 遊戲狀態 ----
 let G;
 function newGame(){
   G={ year:1, cash:START_CASH, holdings:{}, props:[], propSeq:0,
-      biz:null, bizDone:{}, netHist:[], log:[] };
+      biz:null, bizDone:{}, netHist:[], log:[],
+      ach:{}, partner:null, kids:[], kidSeq:0, successor:null,
+      reunionDone:{}, flags:{}, lotto:{spent:0, won:0, hintYear:0, jackpotHit:false} };
   DATA.stocks.forEach(s=>G.holdings[s.id]=0);
   pushLog("重生了。手上有 "+FMT(START_CASH)+" 起家資金。");
   render();
@@ -654,17 +859,322 @@ function applyBizYear(){
   const idx=G.year-1-scn.start;            // 剛過完的那一年在劇本中的位置
   if(idx>=0 && idx<scn.path.length){
     const noise=1+(rng(G.year*17+scn.start*7)*2-1)*0.15;
-    const mult=scn.path[idx]*noise;
+    let mult=scn.path[idx]*noise + partnerLuckBiz();   // 伴侶財運偏移中心
+    // 財神附體（luck 2）把地雷傷害砍半
+    if(partnerLuck()>=2 && mult<1) mult=1-(1-mult)*0.5;
+    mult=Math.max(0,mult);
     const before=G.biz.value;
     G.biz.value=Math.max(0, Math.round(G.biz.value*mult));
     const d=G.biz.value-before;
-    pushLog("「"+scn.name+"」年度結算 "+(d>=0?"+":"")+FMT(d)+"（現值 "+FMT(G.biz.value)+"）");
+    if(scn.start===26 && d<0) G.flags.dotcomHurt=true;  // 達康賠錢＝踩到雷
+    const luckNote = partnerLuckBiz()>0?"（伴侶帶財）":partnerLuckBiz()<0?"（伴侶帶衰）":"";
+    pushLog("「"+scn.name+"」年度結算 "+(d>=0?"+":"")+FMT(d)+luckNote+"（現值 "+FMT(G.biz.value)+"）");
   }
   if(G.year>scn.start+4){                  // 風口結束，自動變現
     G.cash+=G.biz.value; G.bizDone[scn.start]=true;
     pushLog("風口「"+scn.name+"」落幕，事業變現 "+FMT(G.biz.value)+"。");
     G.biz=null;
   }
+}
+
+// ================= 家庭：伴侶與孩子每年結算 =================
+function applyFamily(){
+  if(!G.partner) return;
+  let cost=FAMILY_COST, kidIncomeSum=0, bleedSum=0;
+  for(const k of G.kids){
+    const age=G.year-k.bornYear;
+    if(age>=0 && age<18){                       // 成長中：養育成本＋能力/品格累積
+      // 富養：能力高、但品格波動大（易寵壞）；窮養：能力平、品格穩且高（有骨氣）
+      if(k.upbring==='rich'){ cost+=RICH_COST; k.abil+=0.307+Math.random()*1.22;  k.char+=Math.random()*2.45-0.815; }
+      else                  { cost+=POOR_COST; k.abil+=-0.059+Math.random()*1.22; k.char+=0.017+Math.random()*1.632; }
+    }
+    if(age===18 && !k.resolved) resolveKid(k);
+    if(age>18 && k.resolved){
+      if(k.outcome==='earner'){ const inc=kidIncome(k); G.cash+=inc; kidIncomeSum+=inc; }
+      else if(k.outcome==='wastrel' && !k.redeemed){
+        const bleed=Math.max(100000, Math.round(Math.abs(netWorth())*0.02));
+        G.cash-=bleed; bleedSum+=bleed;
+      }
+    }
+  }
+  G.cash-=cost;
+  let msg="家庭開銷 -"+FMT(cost);
+  if(kidIncomeSum>0) msg+="，子女孝親 +"+FMT(kidIncomeSum);
+  if(bleedSum>0)     msg+="，敗家子揮霍 -"+FMT(bleedSum);
+  pushLog("👨‍👩‍👧 "+msg+"（淨"+((-cost+kidIncomeSum-bleedSum)>=0?"+":"")+FMT(-cost+kidIncomeSum-bleedSum)+"）");
+}
+function resolveKid(k){
+  const luck=partnerLuck();
+  const abil=k.abil+luck*1.35, char=k.char+luck*2.7;   // 伴侶財運同時影響下一代
+  k.finalAbil=abil; k.finalChar=char;
+  if(char<7){ k.outcome='wastrel'; }        // 品格不足＝敗家
+  else if(abil>=13){ k.outcome='earner'; }  // 品格過關且能力高＝出息
+  else k.outcome='average';
+  k.resolved=true;
+  const label={earner:'成了會賺錢的孩子 🎓',average:'平凡自立、獨當一面',wastrel:'長成了敗家子 💸'}[k.outcome];
+  pushLog("👶「"+k.name+"」成年了——"+label+"。");
+  toast((k.outcome==='earner'?'🎓':k.outcome==='wastrel'?'💸':'🙂')+" "+k.name+" 成年："+label);
+}
+function tryBirth(){
+  if(!G.partner) return;
+  if(ageOf(G.year)>49) return;                  // 過了生育年齡
+  if(reunionOfYear(G.year)) return;             // 避免和同學會同年跳兩個視窗
+  if(Math.random()>=0.16) return;
+  const twin=Math.random()<0.10;
+  const n=twin?2:1;
+  pendingBabies=[];
+  for(let i=0;i<n;i++){
+    const gender=Math.random()<0.5?'boy':'girl';
+    pendingBabies.push({ id:++G.kidSeq, bornYear:G.year, gender,
+      name:kidNames[(G.kidSeq-1)%kidNames.length], abil:0, char:0,
+      upbring:null, resolved:false, redeemed:false, successor:false });
+  }
+  openBaby(twin);
+}
+let pendingBabies=[];
+function openBaby(twin){
+  const who=pendingBabies.map(b=>b.name).join("、");
+  document.getElementById('baby-body').innerHTML=
+    `<h3>${twin?'🎉 恭喜，是雙胞胎！':'🎉 恭喜，孩子出生了'}</h3>
+     <div class="meta">「${who}」報到${twin?'（養育成本雙倍）':''}。你打算怎麼栽培？</div>
+     <div class="preview">
+       <div class="row"><b>富養</b><span>每年 ${FMT(RICH_COST)}/人 · 資源多、能力強，但<span class="down">容易寵壞</span></span></div>
+       <div class="row"><b>窮養</b><span>每年 ${FMT(POOR_COST)}/人 · 吃苦耐勞、<span class="up">有骨氣</span>，但資源少</span></div>
+     </div>
+     <div class="actions">
+       <button class="buy" onclick="chooseUpbring('rich')">富養</button>
+       <button onclick="chooseUpbring('poor')">窮養</button>
+     </div>`;
+  document.getElementById('baby-modal').hidden=false;
+}
+function chooseUpbring(mode){
+  for(const b of pendingBabies){ b.upbring=mode; G.kids.push(b); }
+  pushLog("👶 迎接新成員："+pendingBabies.map(b=>b.name).join("、")+"（"+(mode==='rich'?'富養':'窮養')+"）。");
+  pendingBabies=[];
+  document.getElementById('baby-modal').hidden=true;
+  checkAchievements(); render();
+}
+function redeemKid(id){
+  const k=G.kids.find(x=>x.id===id); if(!k||k.outcome!=='wastrel'||k.redeemed) return;
+  if(G.cash<REDEEM_COST){ toast("現金不足以補救（需 "+FMT(REDEEM_COST)+"）"); return; }
+  G.cash-=REDEEM_COST;
+  if(Math.random()<REDEEM_PROB){
+    k.outcome='average'; k.redeemed=true;
+    pushLog("💰 花 "+FMT(REDEEM_COST)+" 為「"+k.name+"」善後——這回浪子回頭了。");
+    toast("🙏 "+k.name+" 回頭了");
+  }else{
+    pushLog("💰 花 "+FMT(REDEEM_COST)+" 想拉「"+k.name+"」一把——錢丟水裡，惡習難改。");
+    toast("😩 補救失敗");
+  }
+  render();
+}
+function appointSuccessor(id){
+  const k=G.kids.find(x=>x.id===id); if(!k||k.outcome!=='earner') return;
+  for(const x of G.kids) x.successor=false;
+  k.successor=true; G.successor=k.id;
+  pushLog("👑 指定「"+k.name+"」為接班人，家業後繼有人。");
+  checkAchievements(); render();
+}
+
+// ================= 伴侶：交往與離婚 =================
+let matchGender='girl';
+function openMatch(gender){
+  matchGender=gender;
+  const pool=[1,2,3,4,5,6,7];
+  // 洗牌抽 3 位
+  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+  const picks=pool.slice(0,3).map(n=>({
+    gender, n, name:pnames[gender][n-1], vibe:VIBES[Math.floor(Math.random()*VIBES.length)],
+    pers:PERSONALITIES[pickWeighted(PERS_WEIGHT)].id   // 真實個性（隱藏）
+  }));
+  matchCandidates=picks; matchSel=null;
+  document.getElementById('partner-picks').innerHTML=picks.map((p,i)=>
+    `<div class="pcard" data-i="${i}" onclick="selectMatch(${i})">
+       <img src="${partnerImg(gender,p.n)}" alt="${p.name}">
+       <div class="pn">${p.name}</div><div class="pd">${p.vibe}</div>
+     </div>`).join("");
+  document.getElementById('partner-confirm').disabled=true;
+  document.getElementById('partner-modal').hidden=false;
+}
+let matchCandidates=[], matchSel=null;
+function selectMatch(i){
+  matchSel=i;
+  document.querySelectorAll('#partner-picks .pcard').forEach((c,idx)=>c.classList.toggle('sel',idx===i));
+  document.getElementById('partner-confirm').disabled=false;
+}
+function confirmMatch(){
+  if(matchSel==null) return;
+  const c=matchCandidates[matchSel];
+  G.partner={ gender:c.gender, n:c.n, name:c.name, pers:c.pers };
+  const pd=PERSONALITIES.find(p=>p.id===c.pers);
+  pushLog("💍 與「"+c.name+"」結婚了。婚後才發現對方是「"+pd.name+"」——"+pd.desc+"。");
+  toast("💍 與 "+c.name+" 結婚");
+  document.getElementById('partner-modal').hidden=true;
+  checkAchievements(); render();
+}
+function divorce(){
+  if(!G.partner) return;
+  const loss=Math.max(0, Math.round(Math.abs(netWorth())*0.2));
+  G.cash-=loss;
+  pushLog("💔 與「"+G.partner.name+"」離婚，分產損失 "+FMT(loss)+"（淨值 -20%）。");
+  toast("💔 離婚，損失 "+FMT(loss));
+  G.partner=null; G.successor=null;
+  render();
+}
+
+// ================= 樂透 =================
+function checkLottoHint(){
+  // 每 10 年（第 5,15,25,35,45 年）記憶想起某年明牌
+  if(G.year%10===5){
+    G.lotto.hintYear=G.year+1+Math.floor(Math.random()*3);
+    pushLog("🔮 恍惚間想起：第 "+G.lotto.hintYear+" 年那期樂透，好像會開出大獎……");
+  }
+}
+function buyLotto(){
+  const nEl=document.getElementById('lotto-n');
+  let n=Math.max(1, Math.min(1000, parseInt(nEl.value)||1));
+  const cost=n*LOTTO_COST;
+  if(G.cash<cost){ toast("現金不足（需 "+FMT(cost)+"）"); return; }
+  G.cash-=cost; G.lotto.spent+=cost;
+  const boosted = G.year===G.lotto.hintYear;
+  let small=0, jackpots=0;
+  for(let i=0;i<n;i++){ const r=drawTicket(boosted); if(r==='JACK') jackpots++; else small+=r; }
+  let jackAmt=0, tax=0;
+  if(jackpots>0){
+    const base=50_000_000+Math.floor(Math.random()*100_000_000);
+    jackAmt=base*jackpots;
+    tax=Math.round(jackAmt*0.2);
+    G.lotto.jackpotHit=true;
+  }
+  const gross=small+jackAmt, net=gross-tax;
+  G.cash+=net; G.lotto.won+=net;
+  const nums=Array.from({length:6},()=>1+Math.floor(Math.random()*38));
+  document.getElementById('lotto-result').innerHTML=
+    `<h3 class="${jackpots>0?'gold':''}">${jackpots>0?'🎊 頭獎！！':gross>cost?'🎉 有中！':gross>0?'回收一點':'銃龜'}</h3>
+     <div class="lotto-box">${nums.map(x=>`<span class="lotto-num">${x}</span>`).join("")}</div>
+     <div class="preview" style="margin-top:12px">
+       <div class="row"><span>投注 ${n} 注</span><span class="down">-${FMT(cost)}</span></div>
+       ${jackpots>0?`<div class="row"><span>頭獎 ×${jackpots}</span><span class="gold">+${FMT(jackAmt)}</span></div>
+       <div class="row"><span>獎金扣繳 20%</span><span class="down">-${FMT(tax)}</span></div>`:''}
+       ${small>0?`<div class="row"><span>其他獎項</span><span class="up">+${FMT(small)}</span></div>`:''}
+       <div class="row total"><span>本次淨${net-cost>=0?'賺':'賠'}</span><span class="${net-cost>=0?'up':'down'}">${net-cost>=0?'+':''}${FMT(net-cost)}</span></div>
+     </div>`;
+  document.getElementById('lotto-modal').hidden=false;
+  checkAchievements();
+}
+
+// ================= 同學會 =================
+function maybeReunion(){
+  const r=reunionOfYear(G.year);
+  if(!r || G.reunionDone[r.year]) return;
+  document.getElementById('reunion-body').innerHTML=
+    `<h3>🎓 ${r.age} 歲同學會</h3>
+     <div class="meta">畢業多年，老同學相約聚聚，順便比比誰混得好（比的是<b>成就點數</b>）。<br>
+       你目前 <b class="gold">${achPtsTotal()} 點</b>。這場的獎金池上看 <b class="gold">${FMT(r.pool)}</b>。</div>
+     <div class="preview"><div class="row"><span>赴約要包個場面紅包</span><span class="down">-${FMT(reunionFee())}</span></div>
+       <div class="row"><span>不去</span><span>省下紅包，但放棄獎金</span></div></div>
+     <div class="actions">
+       <button class="ghost" onclick="skipReunion()">這次不去</button>
+       <button class="buy" onclick="goReunion()">赴約較量 🍻</button>
+     </div>`;
+  document.getElementById('reunion-modal').hidden=false;
+}
+function reunionFee(){ return Math.min(500000, Math.max(20000, Math.round(Math.abs(netWorth())*0.005))); }
+function skipReunion(){
+  const r=reunionOfYear(G.year); G.reunionDone[r.year]=true;
+  pushLog("🎓 "+r.age+" 歲同學會——你沒去，錯過了較量。");
+  document.getElementById('reunion-modal').hidden=true; render();
+}
+function goReunion(){
+  const r=reunionOfYear(G.year); G.reunionDone[r.year]=true;
+  const fee=reunionFee(); G.cash-=fee;
+  const me=achPtsTotal();
+  // 5 位同學，分數在 npcMax 上下隨機
+  const npc=Array.from({length:5},()=>Math.round(r.npcMax*(0.4+Math.random()*0.9)));
+  const board=[{name:'你（本人）',score:me,me:true}, ...npc.map((s,i)=>({name:'老同學'+(i+1),score:s,me:false}))];
+  board.sort((a,b)=>b.score-a.score);
+  const rank=board.findIndex(x=>x.me);
+  const prize=Math.round(r.pool*REUNION_SHARE[rank]);
+  G.cash+=prize;
+  if(rank===0) G.flags.reunionChamp=true;
+  pushLog("🎓 "+r.age+" 歲同學會：第 "+(rank+1)+" 名，紅包 -"+FMT(fee)+"，分得獎金 +"+FMT(prize)+"。");
+  document.getElementById('reunion-body').innerHTML=
+    `<h3>🎓 ${r.age} 歲同學會 · 結果</h3>
+     <div class="meta">你排第 <b class="gold">${rank+1}</b> 名，分得獎金 <b class="gold">${FMT(prize)}</b>${rank===0?'（🏆 冠軍！）':''}</div>
+     <div style="margin:10px 0">${board.map((x,i)=>
+       `<div class="reunion-rank ${x.me?'me':''}"><span>${i+1}. ${x.name}</span><span>${x.score} 點</span></div>`).join("")}</div>
+     <div class="actions"><button style="flex:1;padding:11px" onclick="closeReunion()">散會</button></div>`;
+  checkAchievements();
+}
+function closeReunion(){ document.getElementById('reunion-modal').hidden=true; render(); }
+
+// ================= 人生分頁 / 成就面板 =================
+function renderLife(){
+  // 伴侶
+  const pb=document.getElementById('partner-box');
+  if(!G.partner){
+    pb.innerHTML=`<div class="meta" style="margin-bottom:10px">單身中。找個對象結婚，另一半的個性會帶來不同財運，還能生養孩子。</div>
+      <div style="display:flex;gap:8px">
+        <button class="buy" style="flex:1;padding:10px" onclick="openMatch('girl')">找對象 👩</button>
+        <button class="buy" style="flex:1;padding:10px" onclick="openMatch('boy')">找對象 👨</button>
+      </div>`;
+  }else{
+    const pd=PERSONALITIES.find(p=>p.id===G.partner.pers);
+    const luckTxt = pd.luck===2?'<span class="up">財運亨通 ★★</span>':pd.luck===1?'<span class="up">帶點財運 ★</span>':
+                    pd.luck===0?'普通（不帶財不帶衰）':'<span class="down">帶衰 ▼</span>';
+    pb.innerHTML=`<div class="lifecard">
+        <img src="${partnerImg(G.partner.gender,G.partner.n)}" alt="${G.partner.name}">
+        <div class="info">
+          <div class="nm">${G.partner.name}　<span class="badge">${pd.name}</span></div>
+          <div class="ln">個性財運：${luckTxt}</div>
+          <div class="ln">${pd.desc}</div>
+          <div class="ln">每年家庭開銷 ${FMT(FAMILY_COST)}（不含養育）</div>
+        </div></div>
+      <button class="sell" style="width:100%;padding:9px" onclick="if(confirm('確定離婚？將損失淨值 20%'))divorce()">💔 離婚（損失淨值 20%）</button>`;
+  }
+  // 孩子
+  const kb=document.getElementById('kids-box');
+  if(!G.partner){ kb.innerHTML=`<div class="meta">結婚後才能生養孩子。</div>`; }
+  else if(!G.kids.length){ kb.innerHTML=`<div class="meta">還沒有孩子。婚後每年有機會迎接新生命（含機率性雙胞胎）。</div>`; }
+  else{
+    kb.innerHTML=G.kids.map(k=>{
+      const age=G.year-k.bornYear;
+      let status, act='';
+      if(age<18){ status=`成長中 ${age}/18 歲`; }
+      else if(k.outcome==='earner'){ status=`<span class="up">會賺錢</span>${k.successor?' 👑接班人':''}`;
+        if(!k.successor && !G.successor) act=`<button onclick="appointSuccessor(${k.id})">指定接班人</button>`; }
+      else if(k.outcome==='wastrel'){ status=k.redeemed?`<span class="up">已浪子回頭</span>`:`<span class="down">敗家子（每年吸血）</span>`;
+        if(!k.redeemed) act=`<button class="sell" onclick="redeemKid(${k.id})">家產補救 ${FMT(REDEEM_COST)}</button>`; }
+      else status=`平凡自立`;
+      return `<div class="kidrow"><span><b>${k.name}</b> <span class="kbadge">${k.upbring==='rich'?'富養':'窮養'}</span></span>
+        <span style="display:flex;gap:6px;align-items:center">${status}${act}</span></div>`;
+    }).join("");
+  }
+  // 樂透
+  const lb=document.getElementById('lotto-box');
+  const hint = (G.lotto.hintYear && G.lotto.hintYear>=G.year)
+    ? `<div class="hint">🔮 記憶提示：第 <b>${G.lotto.hintYear}</b> 年那期<b>大獎機會高</b>，那年務必進場。${G.year===G.lotto.hintYear?'<span class="up">（就是今年！）</span>':''}</div>`
+    : `<div class="meta" style="margin-bottom:8px">每注 ${FMT(LOTTO_COST)}，長期期望是負的——但每 10 年記憶會想起一次<b>明牌年</b>。</div>`;
+  lb.innerHTML=hint+
+    `<div class="qtyrow"><input type="number" class="qtybig" id="lotto-n" min="1" max="1000" value="10" inputmode="numeric" style="font-size:16px">
+       <span class="sec">注</span></div>
+     <button class="buy" style="width:100%;padding:11px" onclick="buyLotto()">🎰 買樂透（開獎）</button>
+     <div class="meta" style="margin-top:8px">累計投注 ${FMT(G.lotto.spent)}　回收 ${FMT(G.lotto.won)}　淨${G.lotto.won-G.lotto.spent>=0?'賺':'賠'} ${FMT(G.lotto.won-G.lotto.spent)}</div>`;
+  // 分頁提示紅點：可結婚 / 明牌年 / 有敗家子可補救 / 有可指定接班人
+  const wastrel=G.kids.some(k=>k.outcome==='wastrel'&&!k.redeemed);
+  const heirable=G.kids.some(k=>k.outcome==='earner')&&!G.successor;
+  const dot = (!G.partner) || (G.year===G.lotto.hintYear) || wastrel || heirable;
+  document.getElementById('life-dot').hidden=!dot;
+}
+function renderAch(){
+  document.getElementById('ach-count').textContent=Object.keys(G.ach).length;
+  document.getElementById('ach-pts-title').textContent="· "+achPtsTotal()+" 點";
+  document.getElementById('ach-list').innerHTML=ACHIEVEMENTS.map(a=>{
+    const got=G.ach[a.id];
+    return `<div class="achrow ${got?'':'locked'}"><div class="ico">${got?a.ico:'🔒'}</div>
+      <div class="t"><div class="n">${a.name}</div><div class="d">${a.desc}</div></div>
+      <div class="p">+${a.pts}</div></div>`;
+  }).join("");
 }
 
 // ---- 推進回合 ----
@@ -675,7 +1185,12 @@ function nextYear(){
   applyDividends();
   applyPropCashflow();
   applyBizYear();
+  applyFamily();
+  checkLottoHint();
+  checkAchievements();
   render();
+  tryBirth();       // 可能跳出新生兒視窗
+  maybeReunion();   // 逢 10 年跳出同學會
 }
 // ETF 年配息
 function applyDividends(){
@@ -707,14 +1222,26 @@ function applyPropCashflow(){
     (net>=0?"+":"")+FMT(net)+(G.cash<0?"（⚠ 現金透支）":""));
 }
 function endGame(){
+  checkAchievements();
   G.netHist.push({year:G.year, net:netWorth()});
   const net=netWorth(), mult=net/START_CASH;
-  let rank = mult>50?"S · 財富之神":mult>20?"A · 一代巨富":mult>8?"B · 成功富豪":mult>3?"C · 小康人生":mult>1?"D · 勉強打平":"F · 又窮死一次";
+  // 接班人＝家業傳承，評價加成 10%
+  const evalMult = mult*(G.successor?1.1:1);
+  let rank = evalMult>50?"S · 財富之神":evalMult>20?"A · 一代巨富":evalMult>8?"B · 成功富豪":evalMult>3?"C · 小康人生":evalMult>1?"D · 勉強打平":"F · 又窮死一次";
+  const earners=G.kids.filter(k=>k.outcome==='earner').length;
+  const wastrels=G.kids.filter(k=>k.outcome==='wastrel'&&!k.redeemed).length;
+  const famLine = G.partner
+    ? `伴侶 ${G.partner.name}（${PERSONALITIES.find(p=>p.id===G.partner.pers).name}）｜子女 ${G.kids.length} 人`
+      + (earners?`，${earners} 位有出息`:'') + (wastrels?`，${wastrels} 位敗家`:'') + (G.successor?'｜👑 後繼有人':'')
+    : '孤身一人走完一生';
   document.getElementById("app").innerHTML=
-    `<div class="end card"><h1>50 年落幕（${DATA.meta.startRealYear}–${DATA.meta.endRealYear}）</h1>
+    `<div class="end card"><h1>50 年落幕（${DATA.meta.startRealYear}–${DATA.meta.endRealYear}）· 享年 ${ageOf(G.year)} 歲</h1>
      <div class="sub">起始 ${FMT(START_CASH)} → 最終資產</div>
      <div class="big">${FMT(net)}</div>
-     <div>成長 <b class="${mult>=1?'up':'down'}">${mult.toFixed(1)}x</b> ｜ 評價 <b class="gold">${rank}</b></div>
+     <div>成長 <b class="${mult>=1?'up':'down'}">${mult.toFixed(1)}x</b> ｜ 評價 <b class="gold">${rank}</b>${G.successor?' <span class="badge">傳承 +10%</span>':''}</div>
+     <div class="sub" style="margin-top:10px">🏆 成就 ${Object.keys(G.ach).length}/${ACHIEVEMENTS.length}（${achPtsTotal()} 點）</div>
+     <div class="sub">👨‍👩‍👧 ${famLine}</div>
+     <div class="sub">🎰 樂透累計淨${G.lotto.won-G.lotto.spent>=0?'賺':'賠'} ${FMT(G.lotto.won-G.lotto.spent)}</div>
      <button class="next" style="max-width:220px;margin:20px auto 0" onclick="newGame()">再重生一次</button>
      </div>`;
 }
@@ -810,7 +1337,7 @@ function renderBiz(){
 // ---- 主渲染 ----
 function render(){
   document.getElementById("s-year").innerHTML =
-    "重生第 "+G.year+" 年 <small>西元 "+realYearOf(G.year)+"</small>";
+    "重生第 "+G.year+" 年 <small>"+ageOf(G.year)+" 歲 · 西元 "+realYearOf(G.year)+"</small>";
   const cashEl=document.getElementById("s-cash");
   cashEl.textContent = FMT(G.cash);
   cashEl.className = "v"+(G.cash<0?" down":"");
@@ -853,6 +1380,8 @@ function render(){
   renderHints();
   renderProps();
   renderBiz();
+  renderLife();
+  renderAch();
   drawChart();
   document.getElementById("log").innerHTML = G.log.slice(0,30).map(l=>"<div>"+l+"</div>").join("");
   document.getElementById("next-btn").textContent =
@@ -895,7 +1424,7 @@ document.querySelectorAll("#p-fin [data-fin]").forEach(b=>b.onclick=()=>{
 // Tab 切換
 function switchTab(name){
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
-  ["stock","prop","biz"].forEach(n=>document.getElementById("pane-"+n).hidden=(n!==name));
+  ["stock","prop","biz","life"].forEach(n=>document.getElementById("pane-"+n).hidden=(n!==name));
 }
 document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
 document.getElementById("p-cancel").onclick=closeProp;
@@ -904,6 +1433,13 @@ document.getElementById("prop-modal").addEventListener("click",e=>{ if(e.target.
 document.getElementById("help-btn").onclick=()=>document.getElementById("help-modal").hidden=false;
 document.getElementById("help-close").onclick=()=>document.getElementById("help-modal").hidden=true;
 document.getElementById("help-modal").addEventListener("click",e=>{ if(e.target.id==="help-modal") e.currentTarget.hidden=true; });
+// 成就 / 人生系統綁定
+document.getElementById("ach-btn").onclick=()=>{ renderAch(); document.getElementById("ach-modal").hidden=false; };
+document.getElementById("ach-close").onclick=()=>document.getElementById("ach-modal").hidden=true;
+document.getElementById("ach-modal").addEventListener("click",e=>{ if(e.target.id==="ach-modal") e.currentTarget.hidden=true; });
+document.getElementById("partner-cancel").onclick=()=>document.getElementById("partner-modal").hidden=true;
+document.getElementById("partner-confirm").onclick=confirmMatch;
+document.getElementById("lotto-close").onclick=()=>{ document.getElementById("lotto-modal").hidden=true; render(); };
 
 // 首次進入顯示說明
 newGame();
