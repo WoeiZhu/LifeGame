@@ -1,195 +1,244 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>重生：帶著記憶賺大錢</title>
-<style>
-  :root{
-    --bg:#0f1115; --panel:#181b22; --panel2:#20242e; --line:#2b3040;
-    --txt:#e6e9f0; --dim:#8b93a7; --up:#37d07a; --down:#ff6b6b;
-    --gold:#f5c451; --accent:#5b8cff;
-  }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--txt);
-    font-family:"Segoe UI","Microsoft JhengHei",system-ui,sans-serif;font-size:15px}
-  .wrap{max-width:1000px;margin:0 auto;padding:18px}
-  .topline{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-  h1{font-size:20px;margin:0 0 2px}
-  .sub{color:var(--dim);font-size:13px}
-  .bar{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0;
-    background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .stat{flex:1;min-width:120px}
-  .stat .k{color:var(--dim);font-size:12px}
-  .stat .v{font-size:20px;font-weight:700;margin-top:2px}
-  .stat .v small{font-size:12px;color:var(--dim);font-weight:400}
-  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:14px}
-  @media(max-width:760px){.grid{grid-template-columns:1fr}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
-  .card h2{font-size:14px;margin:0 0 10px;color:var(--dim);font-weight:600;letter-spacing:.5px}
-  table{width:100%;border-collapse:collapse}
-  th,td{text-align:right;padding:8px 6px;border-bottom:1px solid var(--line)}
-  th{color:var(--dim);font-weight:600;font-size:12px}
-  th:first-child,td:first-child{text-align:left}
-  .name{font-weight:600}
-  .sec{color:var(--dim);font-size:11px}
-  .up{color:var(--up)} .down{color:var(--down)} .gold{color:var(--gold)}
-  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);
-    color:var(--txt);border-radius:7px;padding:5px 10px;font-size:13px}
-  button:hover{border-color:var(--accent)}
-  .buy{background:#1d3a2a;border-color:#2f6b48}
-  .buy:hover{border-color:var(--up)}
-  .sell{background:#3a1d1d;border-color:#6b2f2f}
-  .sell:hover{border-color:var(--down)}
-  .ghost{background:transparent}
-  .next{width:100%;padding:13px;font-size:16px;font-weight:700;margin-top:14px;
-    background:linear-gradient(90deg,#3a4bff,#5b8cff);border:none;color:#fff}
-  .hint{background:var(--panel2);border-left:3px solid var(--gold);
-    border-radius:6px;padding:9px 11px;margin-bottom:9px;font-size:13px;line-height:1.5}
-  .hint b{color:var(--gold)}
-  .log{max-height:280px;overflow:auto;font-size:13px;color:var(--dim);line-height:1.5}
-  .log div{padding:2px 0;border-bottom:1px solid var(--line)}
-  #chart{width:100%;height:120px;display:block}
-  .end{text-align:center;padding:30px}
-  .end .big{font-size:34px;font-weight:800;color:var(--gold);margin:8px 0}
-  .badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;
-    background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
-  /* Modal */
-  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;
-    align-items:center;justify-content:center;z-index:50;padding:16px}
-  .overlay[hidden]{display:none}
-  .dialog{background:var(--panel);border:1px solid var(--line);border-radius:14px;
-    padding:20px;width:100%;max-width:400px;max-height:85vh;max-height:85dvh;
-    overflow-y:auto;-webkit-overflow-scrolling:touch}
-  .dialog h3{margin:0 0 4px;font-size:18px}
-  .dialog .meta{color:var(--dim);font-size:13px;margin-bottom:14px}
-  .qtyrow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
-  input.qtybig{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
-    border-radius:8px;padding:11px;text-align:right;font-size:20px;font-weight:700}
-  .steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-  .steps button{flex:1;min-width:56px;padding:7px 4px;font-size:12px}
-  .preview{background:var(--panel2);border-radius:8px;padding:11px;font-size:13px;margin-bottom:14px}
-  .preview .row{display:flex;justify-content:space-between;padding:2px 0}
-  .preview .row.total{border-top:1px solid var(--line);margin-top:5px;padding-top:6px;
-    font-weight:700;font-size:15px}
-  .dialog .actions{display:flex;gap:10px}
-  .dialog .actions button{flex:1;padding:11px;font-size:15px;font-weight:600}
-  .help{font-size:14px;line-height:1.7}
-  .help h4{margin:14px 0 4px;color:var(--gold);font-size:14px}
-  .help li{margin:3px 0}
-  kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
-  .warn{color:var(--down)}
-  /* Tabs */
-  .tabs{display:flex;gap:6px;margin-bottom:10px}
-  .tab{flex:1;padding:11px 6px;font-size:14px;font-weight:700;position:relative;
-    background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--dim)}
-  .tab.active{color:var(--txt);border-color:var(--accent);background:var(--panel2)}
-  .dot{position:absolute;top:7px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold)}
-  .steps button.active{border-color:var(--accent);color:var(--txt);background:var(--panel)}
-  /* 成就 / 人生系統 */
-  .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:80;
-    background:linear-gradient(90deg,#3a2f10,#5b4a17);border:1px solid var(--gold);
-    color:var(--gold);border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;
-    box-shadow:0 6px 24px rgba(0,0,0,.5);animation:pop .3s ease}
-  @keyframes pop{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
-  .achlist{display:grid;gap:8px}
-  .achrow{display:flex;gap:10px;align-items:center;background:var(--panel2);
-    border:1px solid var(--line);border-radius:9px;padding:9px 11px}
-  .achrow.locked{opacity:.45}
-  .achrow .ico{font-size:22px;width:26px;text-align:center}
-  .achrow .t{flex:1}
-  .achrow .t .n{font-weight:700}
-  .achrow .t .d{color:var(--dim);font-size:12px}
-  .achrow .p{color:var(--gold);font-weight:700;font-size:13px;white-space:nowrap}
-  .picks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-  .pcard{flex:1;min-width:120px;max-width:150px;background:var(--panel2);
-    border:2px solid var(--line);border-radius:12px;padding:8px;cursor:pointer;text-align:center}
-  .pcard:hover{border-color:var(--accent)}
-  .pcard.sel{border-color:var(--gold)}
-  .pcard img{width:100%;border-radius:9px;display:block;aspect-ratio:4/5;object-fit:cover;background:var(--panel)}
-  .pcard .pn{font-weight:700;margin-top:6px;font-size:14px}
-  .pcard .pd{color:var(--dim);font-size:11px;line-height:1.4;margin-top:2px}
-  .lifecard{display:flex;gap:12px;align-items:center;background:var(--panel2);
-    border:1px solid var(--line);border-radius:11px;padding:12px;margin-bottom:10px}
-  .lifecard img{width:78px;height:97px;border-radius:9px;object-fit:cover;background:var(--panel)}
-  .lifecard .info{flex:1}
-  .lifecard .info .nm{font-weight:700;font-size:15px}
-  .lifecard .info .ln{color:var(--dim);font-size:12px;margin-top:2px}
-  .kidrow{display:flex;justify-content:space-between;align-items:center;gap:8px;
-    background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:13px}
-  .kidrow .kbadge{font-size:11px;padding:1px 7px;border-radius:20px;border:1px solid var(--line)}
-  .reunion-rank{display:flex;justify-content:space-between;padding:6px 8px;border-bottom:1px solid var(--line);font-size:13px}
-  .reunion-rank.me{background:var(--panel2);border-radius:7px;font-weight:700}
-  .lotto-box{text-align:center}
-  .lotto-num{display:inline-block;width:34px;height:34px;line-height:34px;border-radius:50%;
-    background:var(--panel);border:1px solid var(--gold);color:var(--gold);font-weight:700;margin:3px}
-  /* ===== 手機 App 化 ===== */
-  html{-webkit-text-size-adjust:100%}
-  body{overflow-x:hidden}
-  button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-  #owned-wrap{max-height:280px;overflow:auto;-webkit-overflow-scrolling:touch}
-  @media(max-width:760px){
-    .wrap{padding:12px 12px 92px}          /* 底部留白給 sticky 按鈕 */
-    h1{font-size:17px}
-    .topline .sub{font-size:12px}
-    .bar{gap:8px;padding:12px}
-    .stat{min-width:0;flex:1 1 28%}
-    .stat .k{font-size:11px}
-    .stat .v{font-size:16px}
-    .stat .v small{display:block;font-size:11px}
-    .tabs{position:sticky;top:0;z-index:15;background:var(--bg);padding:6px 0;margin-bottom:8px}
-    .tab{padding:10px 4px;font-size:13px}
-    .card{padding:12px}
-    table th,table td{padding:7px 4px;font-size:13px}
-    .name{font-size:13px}
-    .sec{font-size:10px}
-    #next-btn{position:fixed;left:12px;right:12px;bottom:12px;width:auto;z-index:30;
-      margin-top:0;box-shadow:0 6px 20px rgba(0,0,0,.55)}
-    /* 底部彈出式 modal（bottom sheet），更貼近手機 App */
-    .overlay{align-items:flex-end;padding:0}
-    .dialog{max-width:none!important;width:100%;border-radius:16px 16px 0 0;
-      max-height:90vh;max-height:90dvh;padding-bottom:24px;animation:slideup .25s ease}
-    @keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
-    .kidrow{flex-wrap:wrap}
-    .steps button{min-width:0}
-  }
-</style>
+<script src="./support.js"></script>
 </head>
 <body>
-<div class="wrap" id="app">
-  <div class="topline">
-    <div>
-      <h1>重生：帶著記憶賺大錢 <span class="badge">Phase 5 · 人生</span></h1>
-      <div class="sub">你死後重生，帶著上一世的模糊記憶。從 20 歲起的 50 年，盡情賺錢、成家、拚成就吧。</div>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
-      <button class="ghost" id="ach-btn">🏆 成就 <span id="ach-count">0</span></button>
-      <button class="ghost" id="help-btn">❔ 玩法說明</button>
-    </div>
-  </div>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080a0e; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
+  --line:rgba(255,255,255,.09); --txt:#eef1f7; --dim:#8b93a6;
+  --up:#35d07f; --down:#ff6b6b; --gold:#f5c451; --accent:#6ea8ff;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-size:15px;min-height:100dvh;display:flex;justify-content:center;
+  color:var(--txt);background:radial-gradient(1100px 760px at 50% -12%,#171d29,#080a0e 62%);
+  font-family:"Manrope","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none} a:hover{color:#9cc2ff}
+button{cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;border:1px solid var(--line);background:var(--panel2);
+  color:var(--txt);border-radius:10px;padding:6px 11px;font-size:13px;font-weight:600;
+  transition:transform .08s ease,border-color .15s ease,background .15s ease}
+button:active{transform:scale(.96)}
+button:hover{border-color:var(--accent)}
+.buy{background:linear-gradient(180deg,#1e4030,#173023);border-color:#2f6b48;color:#c6f5d9}
+.buy:hover{border-color:var(--up)}
+.sell{background:linear-gradient(180deg,#40201f,#301717);border-color:#6b2f2f;color:#ffcfcf}
+.sell:hover{border-color:var(--down)}
+.ghost{background:transparent}
+.up{color:var(--up)} .down{color:var(--down)} .gold{color:var(--gold)} .warn{color:var(--down)}
+.sec{color:var(--dim);font-size:11px}
+.name{font-weight:700}
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;
+  background:var(--panel2);border:1px solid var(--line);color:var(--dim)}
 
-  <div class="bar">
-    <div class="stat"><div class="k">目前</div><div class="v" id="s-year">—</div></div>
-    <div class="stat"><div class="k">現金</div><div class="v" id="s-cash">—</div></div>
-    <div class="stat"><div class="k">持股市值</div><div class="v" id="s-stockval">—</div></div>
-    <div class="stat"><div class="k">房產淨值</div><div class="v" id="s-propval">—</div></div>
-    <div class="stat"><div class="k">總資產</div><div class="v gold" id="s-net">—</div></div>
-    <div class="stat"><div class="k">去年至今</div><div class="v" id="s-chg">—</div></div>
-  </div>
+/* ===== phone frame & shell ===== */
+.frame{position:relative;width:min(440px,100vw);height:100dvh;overflow:hidden;
+  display:flex;flex-direction:column;background:linear-gradient(180deg,#0c0f15,#07090d);
+  box-shadow:0 0 0 1px var(--line),0 40px 90px rgba(0,0,0,.65)}
+#app{flex:1;display:flex;flex-direction:column;min-height:0;overflow-y:auto}
+.appbar{flex-shrink:0;position:sticky;top:0;z-index:20;display:flex;align-items:center;
+  justify-content:space-between;gap:8px;padding:14px 16px 12px;
+  background:linear-gradient(180deg,rgba(10,13,18,.92),rgba(10,13,18,.72));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.appbar .title{font-size:15px;font-weight:800;letter-spacing:.3px}
+.appbar .title small{display:block;font-weight:500;font-size:10.5px;color:var(--dim);letter-spacing:.2px;margin-top:1px}
+.appbar .acts{display:flex;gap:7px;flex-shrink:0}
+.appbar .acts button{padding:7px 11px;font-size:13px;border-radius:20px;background:var(--panel);}
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 18px}
+.hero{margin-bottom:13px}
 
-  <div class="grid">
-    <div>
-      <div class="tabs">
-        <button class="tab active" data-tab="stock">📈 股市</button>
-        <button class="tab" data-tab="prop">🏠 房地產</button>
-        <button class="tab" data-tab="biz">🚀 創業<span class="dot" id="biz-dot" hidden></span></button>
-        <button class="tab" data-tab="life">👨‍👩‍👧 人生<span class="dot" id="life-dot" hidden></span></button>
+/* ===== hero portfolio ===== */
+.hero{border-radius:20px;padding:18px 18px 15px;position:relative;overflow:hidden;
+  background:linear-gradient(150deg,#1b2233 0%,#12151d 60%,#101319 100%);
+  border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.hero::before{content:"";position:absolute;top:-40%;right:-20%;width:260px;height:260px;
+  background:radial-gradient(circle,rgba(245,196,81,.16),transparent 70%);pointer-events:none}
+.hero .yline{font-size:12px;color:var(--dim);font-weight:600;letter-spacing:.4px;position:relative}
+.hero .yline small{color:var(--dim);font-weight:500}
+.hero .netlabel{font-size:11px;color:var(--dim);margin-top:12px;letter-spacing:1px;text-transform:uppercase}
+.hero .net{font-size:36px;font-weight:800;letter-spacing:-.5px;margin-top:2px;line-height:1;position:relative}
+.hero .chg{display:inline-block;margin-top:9px;font-size:13px;font-weight:700;padding:3px 10px;border-radius:20px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.hero .mini{display:flex;gap:8px;margin-top:16px}
+.hero .mcell{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;padding:9px 10px}
+.hero .mcell .k{font-size:10.5px;color:var(--dim);font-weight:600}
+.hero .mcell .v{font-size:15px;font-weight:700;margin-top:3px}
+.hero .mcell .v small{display:block;font-size:10px;color:var(--dim);font-weight:500;margin-top:1px}
+
+/* ===== cards ===== */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px 16px}
+.card h2{font-size:12px;margin:0 0 12px;color:var(--dim);font-weight:700;letter-spacing:.6px;display:flex;align-items:center;gap:6px}
+
+/* ===== tables ===== */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:right;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--dim);font-weight:600;font-size:11px}
+th:first-child,td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+
+/* ===== hint / log / chart ===== */
+.hint{background:var(--panel2);border-left:3px solid var(--gold);border-radius:0 10px 10px 0;
+  padding:10px 12px;margin-bottom:9px;font-size:13px;line-height:1.55}
+.hint:last-child{margin-bottom:0}
+.hint b{color:var(--gold)}
+.log{max-height:300px;overflow:auto;font-size:12.5px;color:var(--dim);line-height:1.55}
+.log div{padding:6px 2px;border-bottom:1px solid var(--line)}
+.log div:last-child{border-bottom:none}
+#chart{width:100%;height:120px;display:block}
+
+/* ===== footer: next + tabbar ===== */
+.footer{flex-shrink:0;background:linear-gradient(180deg,rgba(8,10,14,0),rgba(8,10,14,.9) 24%);
+  padding:10px 14px 0}
+.next{width:100%;padding:15px;font-size:16px;font-weight:800;border:none;border-radius:15px;color:#fff;
+  background:linear-gradient(100deg,#3a4bff,#6ea8ff);box-shadow:0 8px 22px rgba(58,75,255,.35);letter-spacing:.5px}
+.next:hover{border:none}
+.tabbar{display:flex;gap:2px;padding:8px 6px calc(8px + env(safe-area-inset-bottom));margin-top:8px;
+  border-top:1px solid var(--line)}
+.tabitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:none;background:none;
+  padding:6px 2px;border-radius:12px;color:var(--dim);font-size:10.5px;font-weight:600;position:relative}
+.tabitem .ic{font-size:20px;line-height:1;filter:grayscale(.4) opacity(.7);transition:filter .15s}
+.tabitem.active{color:var(--txt)}
+.tabitem.active .ic{filter:none}
+.tabitem:hover{border:none;background:rgba(255,255,255,.04)}
+.tabitem:active{transform:scale(.94)}
+.dot{position:absolute;top:4px;right:calc(50% - 20px);width:8px;height:8px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 2px #0a0d12}
+
+/* ===== bottom-sheet modals ===== */
+.overlay{position:absolute;inset:0;z-index:60;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);
+  display:flex;align-items:flex-end}
+.overlay[hidden]{display:none}
+.dialog{background:linear-gradient(180deg,#161a22,#11141b);border:1px solid var(--line);
+  border-bottom:none;border-radius:22px 22px 0 0;padding:22px 18px calc(24px + env(safe-area-inset-bottom));
+  width:100%;max-height:90%;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideup .28s cubic-bezier(.2,.9,.3,1)}
+.dialog::before{content:"";display:block;width:38px;height:4px;border-radius:3px;background:var(--line);
+  margin:-6px auto 16px}
+@keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.dialog h3{margin:0 0 4px;font-size:19px;font-weight:800}
+.dialog .meta{color:var(--dim);font-size:13px;line-height:1.55;margin-bottom:16px}
+.qtyrow{display:flex;gap:8px;align-items:center;margin-bottom:11px}
+input.qtybig{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--txt);
+  border-radius:12px;padding:13px;text-align:right;font-size:22px;font-weight:800;font-family:inherit}
+.steps{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:13px}
+.steps button{flex:1;min-width:52px;padding:9px 4px;font-size:12px}
+.steps button.active{border-color:var(--accent);color:var(--txt);background:var(--panel)}
+.preview{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:13px;padding:13px;font-size:13px;margin-bottom:16px}
+.preview .row{display:flex;justify-content:space-between;gap:12px;padding:3px 0}
+.preview .row.total{border-top:1px solid var(--line);margin-top:6px;padding-top:8px;font-weight:800;font-size:15px}
+.preview .row.warn{color:var(--down)}
+.dialog .actions{display:flex;gap:11px}
+.dialog .actions button{flex:1;padding:13px;font-size:15px;font-weight:700;border-radius:13px}
+
+/* ===== achievements ===== */
+.achlist{display:grid;gap:9px}
+.achrow{display:flex;gap:11px;align-items:center;background:var(--panel2);border:1px solid var(--line);
+  border-radius:13px;padding:11px 13px}
+.achrow.locked{opacity:.42}
+.achrow .ico{font-size:23px;width:28px;text-align:center}
+.achrow .t{flex:1}
+.achrow .t .n{font-weight:700}
+.achrow .t .d{color:var(--dim);font-size:12px;margin-top:1px}
+.achrow .p{color:var(--gold);font-weight:800;font-size:13px;white-space:nowrap}
+
+/* ===== partner picks / life ===== */
+.picks{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pcard{flex:1;min-width:118px;max-width:150px;background:var(--panel2);border:2px solid var(--line);
+  border-radius:15px;padding:9px;cursor:pointer;text-align:center;transition:border-color .15s,transform .1s}
+.pcard:hover{border-color:var(--accent)}
+.pcard:active{transform:scale(.97)}
+.pcard.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,196,81,.15)}
+.pcard img{width:100%;border-radius:11px;display:block;aspect-ratio:4/5;object-fit:cover;background:var(--panel)}
+.pcard .pn{font-weight:700;margin-top:7px;font-size:14px}
+.pcard .pd{color:var(--dim);font-size:11px;line-height:1.4;margin-top:2px}
+.lifecard{display:flex;gap:13px;align-items:center;background:var(--panel2);border:1px solid var(--line);
+  border-radius:15px;padding:13px;margin-bottom:11px}
+.lifecard img{width:80px;height:100px;border-radius:12px;object-fit:cover;background:var(--panel);flex-shrink:0}
+.lifecard .info{flex:1;min-width:0}
+.lifecard .info .nm{font-weight:800;font-size:15px}
+.lifecard .info .ln{color:var(--dim);font-size:12px;margin-top:3px;line-height:1.4}
+.kidrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.kidrow .kbadge{font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--line)}
+.reunion-rank{display:flex;justify-content:space-between;padding:7px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.reunion-rank.me{background:var(--panel2);border-radius:9px;font-weight:800;border-bottom:none}
+.lotto-box{text-align:center}
+.lotto-num{display:inline-block;width:36px;height:36px;line-height:36px;border-radius:50%;
+  background:var(--panel);border:1px solid var(--gold);color:var(--gold);font-weight:800;margin:3px}
+
+/* ===== toast ===== */
+.toast{position:fixed;left:50%;top:22px;transform:translateX(-50%);z-index:200;
+  background:linear-gradient(100deg,#3a2f10,#5b4a17);border:1px solid var(--gold);color:var(--gold);
+  border-radius:12px;padding:11px 18px;font-weight:800;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ===== help ===== */
+.help{font-size:14px;line-height:1.75}
+.help h4{margin:16px 0 4px;color:var(--gold);font-size:14px}
+.help li{margin:4px 0}
+kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:12px}
+
+/* ===== end screen ===== */
+.end{text-align:center;padding:34px 22px;margin:auto}
+.end h1{font-size:20px;margin:0 0 6px}
+.end .big{font-size:36px;font-weight:800;color:var(--gold);margin:10px 0}
+.end .sub{color:var(--dim);font-size:13px;line-height:1.7}
+</style>
+<script src="data/game_data.js"></script>
+</helmet>
+
+<div class="frame">
+  <div id="app">
+    <div class="appbar">
+      <div class="title">重生 · 帶著記憶賺大錢<small>Phase 5 · 人生模擬</small></div>
+      <div class="acts">
+        <button class="ghost" id="ach-btn">🏆 <span id="ach-count">0</span></button>
+        <button class="ghost" id="help-btn">❔</button>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div class="hero">
+        <div class="yline" id="s-year">—</div>
+        <div class="netlabel">總資產淨值</div>
+        <div class="net gold" id="s-net">—</div>
+        <span class="chg" id="s-chg">—</span>
+        <div class="mini">
+          <div class="mcell"><div class="k">現金</div><div class="v" id="s-cash">—</div></div>
+          <div class="mcell"><div class="k">持股市值</div><div class="v" id="s-stockval">—</div></div>
+          <div class="mcell"><div class="k">房產淨值</div><div class="v" id="s-propval">—</div></div>
+        </div>
       </div>
 
-      <div id="pane-stock">
+      <div id="pane-home">
+        <div class="card" style="margin-bottom:13px">
+          <h2>💭 上一世的記憶（模糊）</h2>
+          <div id="hints"></div>
+        </div>
+        <div class="card" style="margin-bottom:13px">
+          <h2>📉 資產走勢</h2>
+          <canvas id="chart"></canvas>
+        </div>
         <div class="card">
-          <h2>股市 · 點「買 / 賣」開啟交易視窗（個股股價已含息）</h2>
+          <h2>🧾 紀錄</h2>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+
+      <div id="pane-stock" hidden>
+        <div class="card">
+          <h2>📈 股市</h2>
+          <div class="sec" style="margin:-6px 0 10px">點「買 / 賣」開啟交易視窗（個股股價已含息）</div>
           <div class="tscroll"><table id="stock-table"><thead><tr>
             <th>公司</th><th>現價</th><th>均價</th><th>持有</th><th>市值</th><th>操作</th>
           </tr></thead><tbody id="stock-body"></tbody></table></div>
@@ -202,7 +251,7 @@
           <div class="tscroll"><table id="prop-table"><thead><tr>
             <th>物件</th><th>總價</th><th>頭期</th><th>年租金</th><th>操作</th>
           </tr></thead><tbody id="prop-body"></tbody></table></div>
-          <div id="owned-wrap" style="margin-top:10px"></div>
+          <div id="owned-wrap" style="margin-top:12px"></div>
         </div>
       </div>
 
@@ -214,11 +263,11 @@
       </div>
 
       <div id="pane-life" hidden>
-        <div class="card" style="margin-bottom:14px">
+        <div class="card" style="margin-bottom:13px">
           <h2>💑 伴侶</h2>
           <div id="partner-box"></div>
         </div>
-        <div class="card" style="margin-bottom:14px">
+        <div class="card" style="margin-bottom:13px">
           <h2>👶 孩子</h2>
           <div id="kids-box"></div>
         </div>
@@ -227,1553 +276,1408 @@
           <div id="lotto-box"></div>
         </div>
       </div>
+    </div>
 
+    <div class="footer">
       <button class="next" id="next-btn">推進到下一年 ▶</button>
-    </div>
-    <div>
-      <div class="card">
-        <h2>💭 上一世的記憶（模糊）</h2>
-        <div id="hints"></div>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h2>資產走勢</h2>
-        <canvas id="chart"></canvas>
-      </div>
-      <div class="card" style="margin-top:14px">
-        <h2>紀錄</h2>
-        <div class="log" id="log"></div>
+      <div class="tabbar">
+        <button class="tabitem active" data-tab="home"><span class="ic">📊</span>總覽</button>
+        <button class="tabitem" data-tab="stock"><span class="ic">📈</span>股市</button>
+        <button class="tabitem" data-tab="prop"><span class="ic">🏠</span>房產</button>
+        <button class="tabitem" data-tab="biz"><span class="ic">🚀</span>創業<span class="dot" id="biz-dot" hidden></span></button>
+        <button class="tabitem" data-tab="life"><span class="ic">👨‍👩‍👧</span>人生<span class="dot" id="life-dot" hidden></span></button>
       </div>
     </div>
   </div>
-</div>
 
-<!-- 交易視窗 -->
-<div class="overlay" id="trade-modal" hidden>
-  <div class="dialog">
-    <h3 id="m-title">交易</h3>
-    <div class="meta" id="m-meta"></div>
-    <div class="qtyrow">
-      <input type="number" class="qtybig" id="m-qty" min="0" step="1000" value="1000" inputmode="numeric">
-      <span class="sec">股</span>
+  <div class="overlay" id="trade-modal" hidden>
+    <div class="dialog">
+      <h3 id="m-title">交易</h3>
+      <div class="meta" id="m-meta"></div>
+      <div class="qtyrow"><input type="number" class="qtybig" id="m-qty" min="0" step="1000" value="1000" inputmode="numeric"><span class="sec">股</span></div>
+      <div class="steps">
+        <button data-d="-1000">-1000</button><button data-d="-100">-100</button>
+        <button data-d="100">+100</button><button data-d="1000">+1000</button>
+        <button data-q="half">一半</button><button data-q="max">全部</button>
+      </div>
+      <div class="preview" id="m-preview"></div>
+      <div class="actions"><button class="ghost" id="m-cancel">取消</button><button id="m-confirm">確認</button></div>
     </div>
-    <div class="steps">
-      <button data-d="-1000">-1000</button>
-      <button data-d="-100">-100</button>
-      <button data-d="100">+100</button>
-      <button data-d="1000">+1000</button>
-      <button data-q="half">一半</button>
-      <button data-q="max">全部</button>
+  </div>
+
+  <div class="overlay" id="prop-modal" hidden>
+    <div class="dialog">
+      <h3 id="p-title">房地產</h3>
+      <div class="meta" id="p-meta"></div>
+      <div class="steps" id="p-fin">
+        <button data-fin="loan" class="active">貸款八成（20年攤還）</button>
+        <button data-fin="cash">全額現金</button>
+      </div>
+      <div class="preview" id="p-preview"></div>
+      <div class="actions"><button class="ghost" id="p-cancel">取消</button><button id="p-confirm">確認</button></div>
     </div>
-    <div class="preview" id="m-preview"></div>
-    <div class="actions">
-      <button class="ghost" id="m-cancel">取消</button>
-      <button id="m-confirm">確認</button>
+  </div>
+
+  <div class="overlay" id="biz-modal" hidden>
+    <div class="dialog">
+      <h3 id="b-title">創業</h3>
+      <div class="meta" id="b-meta"></div>
+      <div class="qtyrow"><input type="number" class="qtybig" id="b-amt" min="0" step="10000" value="0" inputmode="numeric"><span class="sec">元</span></div>
+      <div class="steps">
+        <button data-bq="quarter">1/4</button><button data-bq="half">一半</button><button data-bq="max">上限全押</button>
+      </div>
+      <div class="preview" id="b-preview"></div>
+      <div class="actions"><button class="ghost" id="b-cancel">取消</button><button class="buy" id="b-confirm">確認創業</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ach-modal" hidden>
+    <div class="dialog">
+      <h3>🏆 成就 <span class="gold" id="ach-pts-title"></span></h3>
+      <div class="meta">成就點數是同學會較量的分數。</div>
+      <div class="achlist" id="ach-list"></div>
+      <div class="actions" style="margin-top:16px"><button id="ach-close">關閉</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="reunion-modal" hidden>
+    <div class="dialog"><div id="reunion-body"></div></div>
+  </div>
+
+  <div class="overlay" id="partner-modal" hidden>
+    <div class="dialog">
+      <h3>💘 緣分來了</h3>
+      <div class="meta">介紹了幾位對象，第一印象如下——挑一位交往看看？（真實個性要相處才知道）</div>
+      <div class="picks" id="partner-picks"></div>
+      <div class="actions" style="margin-top:18px">
+        <button class="ghost" id="partner-cancel">再等等</button>
+        <button class="buy" id="partner-confirm" disabled>就決定是你了 💍</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="baby-modal" hidden>
+    <div class="dialog"><div id="baby-body"></div></div>
+  </div>
+
+  <div class="overlay" id="talent-modal" hidden>
+    <div class="dialog">
+      <div id="talent-body"></div>
+      <div class="actions" style="margin-top:16px"><button id="talent-cancel">再想想</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="ask-modal" hidden>
+    <div class="dialog">
+      <div id="ask-body"></div>
+      <div class="qtyrow"><input type="number" class="qtybig" id="ask-amt" min="0" step="100000" value="0" inputmode="numeric"><span class="sec">元</span></div>
+      <div class="steps" id="ask-steps"></div>
+      <div class="preview" id="ask-preview"></div>
+      <div class="actions"><button class="ghost" id="ask-refuse">婉拒</button><button class="buy" id="ask-give">給這筆錢</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="lotto-modal" hidden>
+    <div class="dialog">
+      <div id="lotto-result"></div>
+      <div class="actions" style="margin-top:16px"><button id="lotto-close">好</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="help-modal" hidden>
+    <div class="dialog">
+      <h3>玩法說明</h3>
+      <div class="help">
+        <p>你重生了，帶著上一世的<b>模糊記憶</b>。50 年內把 10 萬本金滾成最大財富，第 50 年結算人生評價（F～S 級）。</p>
+        <h4>🎮 怎麼玩</h4>
+        <ul>
+          <li>底部分頁：<b>📈 股市／🏠 房產／🚀 創業／👨‍👩‍👧 人生</b>，自由配置資金。</li>
+          <li>決定好後按<b>「推進到下一年 ▶」</b>。</li>
+          <li>「總覽」頁的<b>記憶提示</b>會透露未來走勢——但<b>不完全準確</b>，別全押身家。</li>
+        </ul>
+        <h4>📈 股市</h4>
+        <ul>
+          <li>買賣有手續費與證交稅；<b>寶島五十</b>（ETF，第 29 年上市）每年<b>配息 3% 現金</b>。</li>
+          <li>「均價」是你的<b>平均成本</b>（含手續費）：綠字＝帳面賺、紅字＝賠。</li>
+          <li>早年標的很少——那段時間靠房子和創業。</li>
+        </ul>
+        <h4>🏠 房地產（高雄實價）</h4>
+        <ul>
+          <li>買房選<b>全額現金</b>或<b>貸款八成</b>（2%、20 年本利攤還）。槓桿放大漲幅，但早年<b>現金流會是負的</b>——小心透支。</li>
+          <li>每年自動收租、繳房貸；賣出扣 5% 費用並清償貸款。</li>
+        </ul>
+        <h4>🚀 創業</h4>
+        <ul>
+          <li>每 <b>5 年一個風口</b>，一個時代一次機會；投入有上限、開辦費 10%，風口內可<b>加碼展店</b>。</li>
+          <li>風口結束自動變現，提前頂讓打 85 折。</li>
+          <li>記憶會指出哪波是真金、哪波是<b class="warn">地雷</b>——有一波真的別碰。</li>
+        </ul>
+        <h4>👨‍👩‍👧 人生</h4>
+        <ul>
+          <li><b>成就</b>：達成里程碑得點數（右上角 🏆）——是同學會較量的分數。</li>
+          <li><b>同學會</b>：20 歲起每 10 年一次，比成就點數分獎金池（上看 5000 萬）。</li>
+          <li><b>伴侶</b>：真實個性婚後才知。財神帶財、掃把星帶衰，影響創業；離婚損失淨值 20%。<b class="warn">當心剋夫剋妻</b>。</li>
+          <li><b>孩子</b>：婚後每年有機會生。富養能力強易寵壞、窮養有骨氣。可上<b>才藝班</b>、成年後可能上班、創業或變<b class="warn">敗家子</b>；會賺錢的可指定接班人，結局 +10%。</li>
+          <li><b>樂透</b>：每年僅能買一次；每 10 年記憶會想起<b>明牌年</b>。</li>
+        </ul>
+      </div>
+      <div class="actions" style="margin-top:16px"><button id="help-close">開始遊戲</button></div>
     </div>
   </div>
 </div>
-
-<!-- 房地產交易視窗 -->
-<div class="overlay" id="prop-modal" hidden>
-  <div class="dialog">
-    <h3 id="p-title">房地產</h3>
-    <div class="meta" id="p-meta"></div>
-    <div class="steps" id="p-fin">
-      <button data-fin="loan" class="active">貸款八成（20年攤還）</button>
-      <button data-fin="cash">全額現金</button>
-    </div>
-    <div class="preview" id="p-preview"></div>
-    <div class="actions">
-      <button class="ghost" id="p-cancel">取消</button>
-      <button id="p-confirm">確認</button>
-    </div>
-  </div>
-</div>
-
-<!-- 創業投入視窗 -->
-<div class="overlay" id="biz-modal" hidden>
-  <div class="dialog">
-    <h3 id="b-title">創業</h3>
-    <div class="meta" id="b-meta"></div>
-    <div class="qtyrow">
-      <input type="number" class="qtybig" id="b-amt" min="0" step="10000" value="0" inputmode="numeric">
-      <span class="sec">元</span>
-    </div>
-    <div class="steps">
-      <button data-bq="quarter">1/4</button>
-      <button data-bq="half">一半</button>
-      <button data-bq="max">上限全押</button>
-    </div>
-    <div class="preview" id="b-preview"></div>
-    <div class="actions">
-      <button class="ghost" id="b-cancel">取消</button>
-      <button class="buy" id="b-confirm">確認創業</button>
-    </div>
-  </div>
-</div>
-
-<!-- 成就 -->
-<div class="overlay" id="ach-modal" hidden>
-  <div class="dialog" style="max-width:460px">
-    <h3>🏆 成就 <span class="gold" id="ach-pts-title"></span></h3>
-    <div class="meta">成就點數是同學會較量的分數。</div>
-    <div class="achlist" id="ach-list"></div>
-    <div class="actions" style="margin-top:14px">
-      <button id="ach-close" style="flex:1;padding:11px">關閉</button>
-    </div>
-  </div>
-</div>
-
-<!-- 同學會 -->
-<div class="overlay" id="reunion-modal" hidden>
-  <div class="dialog" style="max-width:440px">
-    <div id="reunion-body"></div>
-  </div>
-</div>
-
-<!-- 伴侶挑選 -->
-<div class="overlay" id="partner-modal" hidden>
-  <div class="dialog" style="max-width:480px">
-    <h3>💘 緣分來了</h3>
-    <div class="meta">介紹了幾位對象，第一印象如下——挑一位交往看看？（真實個性要相處才知道）</div>
-    <div class="picks" id="partner-picks"></div>
-    <div class="actions" style="margin-top:16px">
-      <button class="ghost" id="partner-cancel">再等等</button>
-      <button class="buy" id="partner-confirm" disabled>就決定是你了 💍</button>
-    </div>
-  </div>
-</div>
-
-<!-- 新生兒 -->
-<div class="overlay" id="baby-modal" hidden>
-  <div class="dialog" style="max-width:420px">
-    <div id="baby-body"></div>
-  </div>
-</div>
-
-<!-- 才藝班 -->
-<div class="overlay" id="talent-modal" hidden>
-  <div class="dialog" style="max-width:460px">
-    <div id="talent-body"></div>
-    <div class="actions" style="margin-top:14px">
-      <button id="talent-cancel" style="flex:1;padding:11px">再想想</button>
-    </div>
-  </div>
-</div>
-
-<!-- 子女要錢 -->
-<div class="overlay" id="ask-modal" hidden>
-  <div class="dialog" style="max-width:420px">
-    <div id="ask-body"></div>
-    <div class="qtyrow">
-      <input type="number" class="qtybig" id="ask-amt" min="0" step="100000" value="0" inputmode="numeric">
-      <span class="sec">元</span>
-    </div>
-    <div class="steps" id="ask-steps"></div>
-    <div class="preview" id="ask-preview"></div>
-    <div class="actions">
-      <button class="ghost" id="ask-refuse">婉拒</button>
-      <button class="buy" id="ask-give">給這筆錢</button>
-    </div>
-  </div>
-</div>
-
-<!-- 樂透開獎 -->
-<div class="overlay" id="lotto-modal" hidden>
-  <div class="dialog" style="max-width:400px">
-    <div id="lotto-result"></div>
-    <div class="actions" style="margin-top:14px">
-      <button id="lotto-close" style="flex:1;padding:11px">好</button>
-    </div>
-  </div>
-</div>
-
-<!-- 玩法說明 -->
-<div class="overlay" id="help-modal" hidden>
-  <div class="dialog" style="max-width:460px">
-    <h3>玩法說明</h3>
-    <div class="help">
-      <p>你重生了，帶著上一世的<b>模糊記憶</b>。50 年內把 10 萬本金滾成最大財富，第 50 年結算人生評價（F～S 級）。</p>
-      <h4>🎮 怎麼玩</h4>
-      <ul>
-        <li>上方三個分頁：<b>📈 股市／🏠 房地產／🚀 創業</b>，自由配置資金。</li>
-        <li>決定好後按<b>「推進到下一年 ▶」</b>。</li>
-        <li>右側（手機在下方）的<b>記憶提示</b>會透露未來走勢——但<b>不完全準確</b>，別全押身家。</li>
-      </ul>
-      <h4>📈 股市</h4>
-      <ul>
-        <li>買賣有手續費與證交稅；<b>寶島五十</b>（ETF，第 29 年上市）每年<b>配息 3% 現金</b>。</li>
-        <li>表格「均價」是你的<b>平均成本</b>（含手續費）：綠字＝現價高於成本（帳面賺）、紅字＝賠。</li>
-        <li>早年標的很少——那段時間靠房子和創業。</li>
-      </ul>
-      <h4>🏠 房地產（高雄實價）</h4>
-      <ul>
-        <li>買房選<b>全額現金</b>或<b>貸款八成</b>（2%、20 年本利攤還）。槓桿放大漲幅，但早年租金付不起年付金，<b>現金流會是負的</b>——小心透支。</li>
-        <li>每年自動收租、繳房貸；賣出扣 5% 費用並清償貸款。</li>
-      </ul>
-      <h4>🚀 創業</h4>
-      <ul>
-        <li>每 <b>5 年一個風口</b>，一個時代一次機會；投入有上限、開辦費 10%，風口內可<b>加碼展店</b>。</li>
-        <li>風口結束自動變現，提前頂讓打 85 折。</li>
-        <li>記憶會指出哪波是真金、哪波是<b class="warn">地雷</b>——有一波真的別碰。</li>
-      </ul>
-      <h4>👨‍👩‍👧 人生（新）</h4>
-      <ul>
-        <li><b>成就</b>：達成里程碑得點數，右上角 🏆 可查看——點數是同學會較量的分數。</li>
-        <li><b>同學會</b>：20 歲起每 10 年一次，可選去或不去。赴約比成就點數分獎金池，越後期池越大（上看 5000 萬），奪冠再拿成就。</li>
-        <li><b>伴侶</b>：挑一位對象結婚，<b>真實個性婚後才知</b>。財神帶財、掃把星帶衰，會影響<b>創業</b>成敗；離婚損失淨值 20%。<b class="warn">當心「剋夫剋妻」</b>——嫁娶到會讓你突發重病、短短數年病逝（機率不高，一旦纏身離婚也回不了天）。</li>
-        <li><b>孩子</b>：婚後每年有機會生（含機率雙胞胎）。<b>富養</b>能力強但易寵壞、<b>窮養</b>有骨氣。18 歲前可花錢上<b>🎒 才藝班</b>，有機會學成一技之長，成年後靠本事吃飯。成年後可能是<b>上班族</b>、自己<b>創業當老闆</b>、平凡自立、或變<b class="warn">敗家子</b>。成年子女偶爾會<b>回來要錢</b>——創業型給了可能連本帶利、也可能血本無歸；週轉型則是親情無價、沒有回報。會賺錢的可<b>指定接班人</b>，結局評價 +10%。</li>
-        <li><b>樂透</b>：長期期望是負的，<b>每年僅能買一次</b>；每 10 年記憶會想起<b>明牌年</b>，那年進場頭獎機會大增（同一期頭獎只中一次）。</li>
-      </ul>
-    </div>
-    <div class="actions" style="margin-top:14px">
-      <button id="help-close" style="flex:1;padding:11px">開始遊戲</button>
-    </div>
-  </div>
-</div>
-
-<script src="data/game_data.js"></script>
-<script>
-const DATA = window.GAME_DATA;
-// ETF：寶島五十（追蹤大盤、2003 上市、年配息 3% 現金）。
-// 個股股價為還原權息（報酬已含息），故不另配息；ETF 以配息現金流做出差異。
-(function(){
-  const twii = DATA.stocks.find(s=>s.id==="twii");
-  if(!twii) return;
-  const prices = twii.prices.filter(p=>p.year>=29)
-    .map(p=>({year:p.year, close:Math.round(p.close*0.0077*10)/10}));
-  if(prices.length) DATA.stocks.push({
-    id:"etf", fictionName:"寶島五十", sector:"ETF·年配3%",
-    realTicker:"0050.TW(擬)", listedGameYear:29, prices, divYield:0.03});
-})();
-const START_CASH = 100000;
-const FEE_RATE = 0.001425;   // 手續費（買賣皆收）
-const TAX_RATE = 0.003;      // 證交稅（賣出收）
-const FMT = n => "$" + Math.round(n).toLocaleString();
-// 精簡金額：資產龐大時用 K/M/B 表示，避免版面被長數字撐爆
-function FMTC(n){
-  const neg = n<0, a = Math.abs(n);
-  let s;
-  if(a>=1e9)      s = (a/1e9).toFixed(a>=1e10?1:2)+"B";
-  else if(a>=1e6) s = (a/1e6).toFixed(a>=1e7?1:2)+"M";
-  else if(a>=1e4) s = (a/1e3).toFixed(a>=1e5?0:1)+"K";
-  else            s = Math.round(a).toLocaleString();
-  return (neg?"-$":"$")+s;
-}
-// 股價顯示精度：讓「現價」與「均價」用同一套精度，避免看起來對不上
-const fmtPx = x => x>=1000 ? x.toFixed(0) : x>=100 ? x.toFixed(1) : x.toFixed(2);
-// 精簡股數：持股很多時避免長數字（如 1,200,000 → 1.2M）
-function numC(n){
-  n=Math.round(n); const a=Math.abs(n);
-  if(a>=1e7) return (n/1e6).toFixed(0)+"M";
-  if(a>=1e6) return (n/1e6).toFixed(1)+"M";
-  if(a>=1e4) return (n/1e3).toFixed(0)+"K";
-  return n.toLocaleString();
-}
-
-// ---- 資料索引 ----
-const priceMap = {};
-DATA.stocks.forEach(s=>{ priceMap[s.id]={}; s.prices.forEach(p=>priceMap[s.id][p.year]=p.close); });
-const priceOf = (id,y)=> priceMap[id][y] ?? null;
-const stockById = Object.fromEntries(DATA.stocks.map(s=>[s.id,s]));
-const realYearOf = gy => DATA.meta.startRealYear + gy - 1;
-
-// ---- 房地產 ----
-const LTV = 0.8;             // 貸款成數（八成）
-const MORTG_RATE = 0.02;    // 房貸年利率
-const LOAN_YEARS = 20;      // 房貸年限（本利攤還）
-// 年付金（本利攤還）
-const annuity = loan => Math.round(loan*MORTG_RATE/(1-Math.pow(1+MORTG_RATE,-LOAN_YEARS)));
-const BUY_COST = 0.02;      // 買進成本（契稅+代書）
-const SELL_COST = 0.05;     // 賣出成本（仲介+稅）
-const rePriceMap = {};      // gameYear -> 中位每坪單價(元)
-DATA.realEstate.forEach(r=>rePriceMap[r.year]=r.price);
-const pingPrice = y => rePriceMap[y] ?? rePriceMap[DATA.meta.gameYears];
-// 物件類型：priceMul 相對中位每坪；rent 為年租金收益率
-const PROP_TYPES = [
-  {id:"studio", name:"套房",     size:12, mul:1.15, rent:0.030, sector:"市中心小宅"},
-  {id:"apt",    name:"老公寓",   size:28, mul:0.85, rent:0.025, sector:"無電梯・低總價"},
-  {id:"elev",   name:"電梯大樓", size:42, mul:1.05, rent:0.022, sector:"三房首選"},
-  {id:"house",  name:"透天厝",   size:55, mul:0.95, rent:0.018, sector:"高總價・增值"},
-  {id:"shop",   name:"店面",     size:35, mul:1.80, rent:0.040, sector:"金雞母・租金高"},
-];
-const propTypeById = Object.fromEntries(PROP_TYPES.map(t=>[t.id,t]));
-const propPriceAt = (typeId,y)=>{ const t=propTypeById[typeId]; return Math.round(pingPrice(y)*t.mul*t.size); };
-
-// ---- 創業風口 ----
-const SETUP_COST = 0.10;    // 開辦費（投入當下即燒掉）
-const EXIT_HAIRCUT = 0.15;  // 提前收掉折價（頂讓賣不到好價）
-// 每 5 年一個時代風口。path[i] = 該窗口第 i 年的營運成長倍率（另加雜訊）。
-// cap = 該時代的投入規模上限；hint = 上一世的模糊印象。
-const SCENARIOS = [
-  {start:1,  name:"客廳即工廠", biz:"成衣家庭代工", cap:150000,
-   desc:"外銷訂單接不完，客廳擺幾台縫紉機就能開工。本小利穩。",
-   hint:"那幾年代工<b>訂單穩穩的</b>，小賺不會虧", hintCls:"up",
-   path:[1.10,1.12,1.10,1.08,1.06]},
-  {start:6,  name:"出口特區", biz:"電子零件代工廠", cap:250000,
-   desc:"加工出口區電子業起飛，外資設廠帶動零件代工需求。",
-   hint:"電子代工<b>一年比一年好</b>", hintCls:"up",
-   path:[1.15,1.18,1.15,1.12,1.08]},
-  {start:11, name:"全民瘋股", biz:"證券號子", cap:400000,
-   desc:"股市狂熱，號子裡人山人海，開戶排到門外。",
-   hint:"號子生意<b>會火到不行</b>……但最後那年很嚇人，記得<b>提早收</b>", hintCls:"up",
-   path:[1.25,1.45,1.50,1.35,0.75]},
-  {start:16, name:"光華一條街", biz:"組裝電腦門市", cap:600000,
-   desc:"個人電腦普及潮，會裝機就能開店。",
-   hint:"電腦店<b>生意不錯</b>，穩穩賺", hintCls:"up",
-   path:[1.18,1.20,1.16,1.12,1.08]},
-  {start:21, name:"連線世代", biz:"網咖連鎖", cap:800000,
-   desc:"撥接上網進入家庭前的黃金空窗，網咖一位難求。",
-   hint:"網咖<b>前幾年爆滿</b>，後來慢慢退燒", hintCls:"up",
-   path:[1.20,1.22,1.16,1.10,1.04]},
-  {start:26, name:"達康狂潮", biz:"網路新創公司", cap:1200000,
-   desc:"只要名字有 .com 就有人捧錢投資。烈火烹油。",
-   hint:"那波網路熱……<b>最後一地雞毛</b>，別把身家丟進去", hintCls:"down",
-   path:[1.60,0.30,0.75,1.05,1.10]},
-  {start:31, name:"珍珠傳奇", biz:"手搖飲加盟", cap:1200000,
-   desc:"手搖飲席捲街頭，加盟展店正是時候。",
-   hint:"手搖飲<b>越開越多還是賺</b>", hintCls:"up",
-   path:[1.16,1.20,1.18,1.12,1.08]},
-  {start:36, name:"掌上淘金", biz:"App 工作室", cap:1600000,
-   desc:"智慧手機爆發，小團隊也能寫出百萬下載。",
-   hint:"App 那幾年<b>先搶先贏</b>，晚了就難做", hintCls:"up",
-   path:[1.28,1.30,1.22,1.12,1.05]},
-  {start:41, name:"宅急美食", biz:"外送平台加盟商", cap:2000000,
-   desc:"外送大戰開打，平台燒錢補貼，跟著喝湯。",
-   hint:"外送<b>前期吃補貼很甜</b>，補貼收了就普通", hintCls:"up",
-   path:[1.18,1.20,1.14,1.08,1.03]},
-  {start:46, name:"智慧紀元", biz:"AI 新創", cap:3000000,
-   desc:"人工智慧浪潮席捲一切，資本瘋狂湧入。",
-   hint:"AI 這波是<b>真的大浪</b>，敢壓就上", hintCls:"up",
-   path:[1.25,1.28,1.22,1.18,1.15]},
-];
-const scnOfYear = y => SCENARIOS.find(s=> y>=s.start && y<=s.start+4);
-
-// ================= Phase 5：人生系統 =================
-const ageOf = gy => 19 + gy;            // 第1年=20歲
-
-// ---- 成就 ----
-const ACHIEVEMENTS = [
-  {id:'m1',   ico:'💰', name:'第一桶金',   pts:5,  desc:'總資產首破 100 萬',    chk:()=>netWorth()>=1_000_000},
-  {id:'m2',   ico:'🤑', name:'千萬富翁',   pts:15, desc:'總資產首破 1000 萬',   chk:()=>netWorth()>=10_000_000},
-  {id:'m3',   ico:'🏦', name:'億萬身家',   pts:40, desc:'總資產首破 1 億',      chk:()=>netWorth()>=100_000_000},
-  {id:'biz10',ico:'🐷', name:'風口飛豬',   pts:20, desc:'單一事業現值達投入的 10 倍', chk:()=>G.biz && G.biz.value>=G.biz.invested*10},
-  {id:'ll3',  ico:'🏘️', name:'包租公',     pts:15, desc:'同時持有 3 間房產',    chk:()=>G.props.length>=3},
-  {id:'ll5',  ico:'🏙️', name:'房產大亨',   pts:30, desc:'同時持有 5 間房產',    chk:()=>G.props.length>=5},
-  {id:'dodge',ico:'🕳️', name:'躲過達康',   pts:15, desc:'達康狂潮落幕，你毫髮無傷', chk:()=>G.year>30 && !G.flags.dotcomHurt},
-  {id:'wed',  ico:'💍', name:'成家',       pts:10, desc:'步入婚姻',             chk:()=>!!G.partner},
-  {id:'kid',  ico:'👶', name:'為人父母',   pts:10, desc:'迎接第一個孩子',       chk:()=>G.kids.length>0},
-  {id:'good', ico:'🎓', name:'虎父無犬子', pts:25, desc:'養出一個會賺錢的孩子', chk:()=>G.kids.some(k=>k.outcome==='earner')},
-  {id:'talent',ico:'🌟',name:'一技之長',   pts:10, desc:'栽培孩子學成一項才藝', chk:()=>G.kids.some(k=>k.talentMastered)},
-  {id:'boss', ico:'🚀', name:'創業家族',   pts:20, desc:'養出一個創業當老闆的孩子', chk:()=>G.kids.some(k=>k.job==='founder')},
-  {id:'angel',ico:'😇', name:'天使投資人', pts:20, desc:'資助子女創業並開花結果', chk:()=>!!G.flags.angelWin},
-  {id:'heir', ico:'👑', name:'後繼有人',   pts:20, desc:'指定一位接班人',       chk:()=>!!G.successor},
-  {id:'jack', ico:'🎰', name:'天選之人',   pts:30, desc:'中過樂透頭獎',         chk:()=>G.lotto.jackpotHit},
-  {id:'champ',ico:'🏆', name:'同學會之光', pts:25, desc:'在同學會奪得第一',     chk:()=>G.flags.reunionChamp},
-  {id:'survive',ico:'🎂',name:'圓滿一生',  pts:15, desc:'走完 50 年人生',       chk:()=>G.year>=DATA.meta.gameYears},
-];
-function achPtsTotal(){ let p=0; for(const a of ACHIEVEMENTS) if(G.ach[a.id]) p+=a.pts; return p; }
-function checkAchievements(){
-  for(const a of ACHIEVEMENTS){
-    if(!G.ach[a.id] && a.chk && a.chk()){
-      G.ach[a.id]=true;
-      pushLog("🏆 解鎖成就「"+a.name+"」（+"+a.pts+" 點）");
-      toast("🏆 成就解鎖：" + a.name + "  +" + a.pts);
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals(){ return {}; }
+  componentDidMount(){
+    if (this._booted) return; this._booted = true;
+    const DATA = window.GAME_DATA;
+    (function(){
+      const twii = DATA.stocks.find(s=>s.id==="twii");
+      if(!twii) return;
+      if(DATA.stocks.some(s=>s.id==="etf")) return;
+      const prices = twii.prices.filter(p=>p.year>=29)
+        .map(p=>({year:p.year, close:Math.round(p.close*0.0077*10)/10}));
+      if(prices.length) DATA.stocks.push({
+        id:"etf", fictionName:"寶島五十", sector:"ETF·年配3%",
+        realTicker:"0050.TW(擬)", listedGameYear:29, prices, divYield:0.03});
+    })();
+    const START_CASH = 100000;
+    const FEE_RATE = 0.001425;
+    const TAX_RATE = 0.003;
+    const FMT = n => "$" + Math.round(n).toLocaleString();
+    function FMTC(n){
+      const neg = n<0, a = Math.abs(n); let s;
+      if(a>=1e9)      s = (a/1e9).toFixed(a>=1e10?1:2)+"B";
+      else if(a>=1e6) s = (a/1e6).toFixed(a>=1e7?1:2)+"M";
+      else if(a>=1e4) s = (a/1e3).toFixed(a>=1e5?0:1)+"K";
+      else            s = Math.round(a).toLocaleString();
+      return (neg?"-$":"$")+s;
     }
-  }
-}
-function toast(msg){
-  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
-  document.body.appendChild(t);
-  setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 2600);
-}
+    const fmtPx = x => x>=1000 ? x.toFixed(0) : x>=100 ? x.toFixed(1) : x.toFixed(2);
+    function numC(n){
+      n=Math.round(n); const a=Math.abs(n);
+      if(a>=1e7) return (n/1e6).toFixed(0)+"M";
+      if(a>=1e6) return (n/1e6).toFixed(1)+"M";
+      if(a>=1e4) return (n/1e3).toFixed(0)+"K";
+      return n.toLocaleString();
+    }
+    const priceMap = {};
+    DATA.stocks.forEach(s=>{ priceMap[s.id]={}; s.prices.forEach(p=>priceMap[s.id][p.year]=p.close); });
+    const priceOf = (id,y)=> priceMap[id][y] ?? null;
+    const stockById = Object.fromEntries(DATA.stocks.map(s=>[s.id,s]));
+    const realYearOf = gy => DATA.meta.startRealYear + gy - 1;
 
-// ---- 同學會 ----（每 10 年，比成就點數；獎金池後期大，上限 5000 萬）
-const REUNIONS = [
-  {year:11, age:30, pool: 5_000_000,  npcMax:25},
-  {year:21, age:40, pool:15_000_000,  npcMax:55},
-  {year:31, age:50, pool:30_000_000,  npcMax:95},
-  {year:41, age:60, pool:50_000_000,  npcMax:140},
-];
-const REUNION_SHARE=[0.50,0.28,0.15,0.07,0.03,0]; // 依名次分獎金池
-const reunionOfYear = y => REUNIONS.find(r=>r.year===y);
+    const LTV = 0.8, MORTG_RATE = 0.02, LOAN_YEARS = 20;
+    const annuity = loan => Math.round(loan*MORTG_RATE/(1-Math.pow(1+MORTG_RATE,-LOAN_YEARS)));
+    const BUY_COST = 0.02, SELL_COST = 0.05;
+    const rePriceMap = {};
+    DATA.realEstate.forEach(r=>rePriceMap[r.year]=r.price);
+    const pingPrice = y => rePriceMap[y] ?? rePriceMap[DATA.meta.gameYears];
+    const PROP_TYPES = [
+      {id:"studio", name:"套房",     size:12, mul:1.15, rent:0.030, sector:"市中心小宅"},
+      {id:"apt",    name:"老公寓",   size:28, mul:0.85, rent:0.025, sector:"無電梯・低總價"},
+      {id:"elev",   name:"電梯大樓", size:42, mul:1.05, rent:0.022, sector:"三房首選"},
+      {id:"house",  name:"透天厝",   size:55, mul:0.95, rent:0.018, sector:"高總價・增值"},
+      {id:"shop",   name:"店面",     size:35, mul:1.80, rent:0.040, sector:"金雞母・租金高"},
+    ];
+    const propTypeById = Object.fromEntries(PROP_TYPES.map(t=>[t.id,t]));
+    const propPriceAt = (typeId,y)=>{ const t=propTypeById[typeId]; return Math.round(pingPrice(y)*t.mul*t.size); };
 
-// ---- 伴侶 ----
-const IMG_BASE = "assets/partners/";
-const PERSONALITIES = [
-  {id:'jinx', name:'掃把星',   luck:-1, biz:-0.08, desc:'衰事跟著跑，創業老踩雷'},
-  {id:'plain',name:'平凡',     luck: 0, biz: 0.00, desc:'不帶財也不帶衰，安穩過日子'},
-  {id:'lucky',name:'小旺',     luck: 1, biz: 0.05, desc:'偶爾帶點好運，事業順一些'},
-  {id:'god',  name:'財神附體', luck: 2, biz: 0.12, desc:'財運亨通，連地雷都能踩成黃金'},
-  {id:'curse',name:'剋夫剋妻', luck:-1, biz:-0.05, desc:'命帶刑剋，另一半恐有血光病災'},
-];
-// 個性抽樣權重：平凡最常見，財神與剋星最罕見
-const PERS_WEIGHT=[2,4,3,1,1];
-// 剋星：每年觸發重病的機率（不高），觸發後短短數年病逝
-const CURSE_ILL_PROB=0.028;
-const pnames={
-  boy:["志明","家豪","俊傑","建宏","宗翰","冠廷","承恩"],
-  girl:["淑芬","雅婷","怡君","美玲","佳穎","心怡","詩涵"]
-};
-const VIBES=["笑起來很療癒","講話直來直往","看起來很顧家","有點神秘難懂",
-  "精打細算型","不折不扣樂天派","文靜內斂","活力充沛","談吐很有想法","略帶迷糊的可愛"];
-function partnerImg(gender,n){ return IMG_BASE+"partner_"+gender+"_"+String(n).padStart(2,'0')+".webp"; }
-function pickWeighted(weights){
-  const s=weights.reduce((a,b)=>a+b,0); let r=Math.random()*s;
-  for(let i=0;i<weights.length;i++){ if((r-=weights[i])<0) return i; } return weights.length-1;
-}
-function partnerLuckBiz(){ return G.partner ? PERSONALITIES.find(p=>p.id===G.partner.pers).biz : 0; }
-function partnerLuck(){ return G.partner ? PERSONALITIES.find(p=>p.id===G.partner.pers).luck : 0; }
-const FAMILY_COST = 80000;  // 婚後每年基本家庭開銷
+    const SETUP_COST = 0.10, EXIT_HAIRCUT = 0.15;
+    const SCENARIOS = [
+      {start:1,  name:"客廳即工廠", biz:"成衣家庭代工", cap:150000,
+       desc:"外銷訂單接不完，客廳擺幾台縫紉機就能開工。本小利穩。",
+       hint:"那幾年代工<b>訂單穩穩的</b>，小賺不會虧", hintCls:"up", path:[1.10,1.12,1.10,1.08,1.06]},
+      {start:6,  name:"出口特區", biz:"電子零件代工廠", cap:250000,
+       desc:"加工出口區電子業起飛，外資設廠帶動零件代工需求。",
+       hint:"電子代工<b>一年比一年好</b>", hintCls:"up", path:[1.15,1.18,1.15,1.12,1.08]},
+      {start:11, name:"全民瘋股", biz:"證券號子", cap:400000,
+       desc:"股市狂熱，號子裡人山人海，開戶排到門外。",
+       hint:"號子生意<b>會火到不行</b>……但最後那年很嚇人，記得<b>提早收</b>", hintCls:"up", path:[1.25,1.45,1.50,1.35,0.75]},
+      {start:16, name:"光華一條街", biz:"組裝電腦門市", cap:600000,
+       desc:"個人電腦普及潮，會裝機就能開店。",
+       hint:"電腦店<b>生意不錯</b>，穩穩賺", hintCls:"up", path:[1.18,1.20,1.16,1.12,1.08]},
+      {start:21, name:"連線世代", biz:"網咖連鎖", cap:800000,
+       desc:"撥接上網進入家庭前的黃金空窗，網咖一位難求。",
+       hint:"網咖<b>前幾年爆滿</b>，後來慢慢退燒", hintCls:"up", path:[1.20,1.22,1.16,1.10,1.04]},
+      {start:26, name:"達康狂潮", biz:"網路新創公司", cap:1200000,
+       desc:"只要名字有 .com 就有人捧錢投資。烈火烹油。",
+       hint:"那波網路熱……<b>最後一地雞毛</b>，別把身家丟進去", hintCls:"down", path:[1.60,0.30,0.75,1.05,1.10]},
+      {start:31, name:"珍珠傳奇", biz:"手搖飲加盟", cap:1200000,
+       desc:"手搖飲席捲街頭，加盟展店正是時候。",
+       hint:"手搖飲<b>越開越多還是賺</b>", hintCls:"up", path:[1.16,1.20,1.18,1.12,1.08]},
+      {start:36, name:"掌上淘金", biz:"App 工作室", cap:1600000,
+       desc:"智慧手機爆發，小團隊也能寫出百萬下載。",
+       hint:"App 那幾年<b>先搶先贏</b>，晚了就難做", hintCls:"up", path:[1.28,1.30,1.22,1.12,1.05]},
+      {start:41, name:"宅急美食", biz:"外送平台加盟商", cap:2000000,
+       desc:"外送大戰開打，平台燒錢補貼，跟著喝湯。",
+       hint:"外送<b>前期吃補貼很甜</b>，補貼收了就普通", hintCls:"up", path:[1.18,1.20,1.14,1.08,1.03]},
+      {start:46, name:"智慧紀元", biz:"AI 新創", cap:3000000,
+       desc:"人工智慧浪潮席捲一切，資本瘋狂湧入。",
+       hint:"AI 這波是<b>真的大浪</b>，敢壓就上", hintCls:"up", path:[1.25,1.28,1.22,1.18,1.15]},
+    ];
+    const scnOfYear = y => SCENARIOS.find(s=> y>=s.start && y<=s.start+4);
 
-// ---- 孩子 ----
-const RICH_COST=300000, POOR_COST=60000;   // 每年養育成本
-const REDEEM_COST=3_000_000, REDEEM_PROB=0.25; // 家產補救敗家子
-const kidNames=["小寶","阿福","妞妞","小傑","晴晴","阿豪","貝貝","小安","囡囡","阿哲"];
-// 才藝領域：花錢栽培，機率學成一技之長，成年後可能進入該領域工作
-const TALENT_FIELDS=[
-  {id:'music',ico:'🎵',name:'音樂',career:'音樂家'},
-  {id:'sport',ico:'⚽',name:'體育',career:'運動員'},
-  {id:'art',  ico:'🎨',name:'美術',career:'設計師'},
-  {id:'code', ico:'💻',name:'程式',career:'工程師'},
-  {id:'biz',  ico:'💼',name:'商業',career:'小老闆'},
-];
-const talentById=Object.fromEntries(TALENT_FIELDS.map(t=>[t.id,t]));
-const TALENT_COST=120000;             // 每年才藝班學費
-const TALENT_MASTER_PER_YEAR=0.16;    // 每學一年的「學成」機率（累積）
-// 成年後每年主動跟家裡要錢的機率、以及要錢後的冷卻年數
-const ASK_PROB=0.13, ASK_COOLDOWN=3;
-function kidIncome(k){
-  const abil = k.finalAbil ?? k.abil;
-  let base = 300000*(1+abil/20);
-  if(k.job==='founder')  base*=1.6;   // 創業有成收入更高
-  if(k.talentMastered)   base*=1.15;  // 一技之長加成
-  return Math.round(base*(k.successor?1.5:1));
-}
-
-// ---- 樂透 ----
-const LOTTO_COST=100;   // 每注
-function drawTicket(boosted){
-  const pj = boosted?0.02:0.0000002;
-  if(Math.random()<pj) return 'JACK';
-  const x=Math.random();
-  if(x<0.00001) return 1000000;
-  if(x<0.001)   return 10000;
-  if(x<0.02)    return 500;
-  if(x<0.08)    return 100;
-  return 0;
-}
-
-// ---- 遊戲狀態 ----
-let G;
-function newGame(){
-  // 結算畫面會覆蓋 #app，重生前先還原主畫面結構並重新綁定其中的按鈕
-  const app=document.getElementById("app");
-  if(typeof APP_HTML==="string" && !document.getElementById("next-btn")){
-    app.innerHTML=APP_HTML; bindAppEvents();
-  }
-  G={ year:1, cash:START_CASH, holdings:{}, costBasis:{}, props:[], propSeq:0,
-      biz:null, bizDone:{}, netHist:[], log:[],
-      ach:{}, partner:null, kids:[], kidSeq:0, successor:null, illness:null,
-      reunionDone:{}, flags:{},
-      lotto:{spent:0, won:0, hintYear:0, jackpotHit:false, lastPlayYear:0} };
-  DATA.stocks.forEach(s=>{ G.holdings[s.id]=0; G.costBasis[s.id]=0; });
-  pushLog("重生了。手上有 "+FMT(START_CASH)+" 起家資金。");
-  render();
-}
-function stockValue(){
-  let v=0;
-  for(const s of DATA.stocks){ const p=priceOf(s.id,G.year); if(p) v+=p*G.holdings[s.id]; }
-  return v;
-}
-// 房產：現值、貸款餘額、淨值
-function propValue(p){ return propPriceAt(p.typeId,G.year); }
-function propEquity(){ let e=0; for(const p of G.props) e+=propValue(p)-p.loan; return e; }
-function totalLoan(){ let l=0; for(const p of G.props) l+=p.loan; return l; }
-function bizValue(){ return G.biz ? G.biz.value : 0; }
-function netWorth(){ return G.cash + stockValue() + propEquity() + bizValue(); }
-function pushLog(t){ G.log.unshift("第"+G.year+"年("+realYearOf(G.year)+")：" + t); }
-
-// ---- 模糊記憶提示 ----
-function rng(seed){ let x=Math.sin(seed)*10000; return x-Math.floor(x); }
-function futureHint(id){
-  const now=priceOf(id,G.year); if(!now) return null;
-  let fut=null;
-  for(let y=G.year+3;y<=Math.min(G.year+4,DATA.meta.gameYears);y++){ if(priceOf(id,y)){fut=priceOf(id,y);break;} }
-  if(!fut) return null;
-  const ret=(fut-now)/now;
-  const noise=(rng(G.year*7 + id.length*31)*2-1)*0.15;
-  const r=ret+noise;
-  let txt, cls;
-  if(r>0.6){txt="會<b>狂飆</b>，別錯過";cls="up";}
-  else if(r>0.2){txt="印象中會<b>上漲</b>";cls="up";}
-  else if(r>-0.1){txt="好像<b>差不多、盤整</b>";cls="";}
-  else if(r>-0.3){txt="似乎會<b>走跌</b>，小心";cls="down";}
-  else {txt="記得會<b>崩很慘</b>";cls="down";}
-  if(rng(G.year*3 + id.length*5)<0.12){txt="……這段記得不太清楚了";cls="";}
-  return {txt,cls,name:stockById[id].fictionName};
-}
-function bizHintHtml(){
-  const scn=scnOfYear(G.year);
-  if(!scn || G.bizDone[scn.start]) return "";
-  if(rng(scn.start*13+3)<0.10) return `<div class="hint">關於「${scn.name}」這波……記不清了。</div>`;
-  return `<div class="hint">關於風口「<b>${scn.name}</b>」：<span class="${scn.hintCls}">${scn.hint}</span></div>`;
-}
-function renderHints(){
-  const avail=DATA.stocks.filter(s=>priceOf(s.id,G.year));
-  const box=document.getElementById("hints");
-  const bizH=bizHintHtml();
-  if(!avail.length){
-    box.innerHTML = bizH + '<div class="hint">這個年代股市還沒你能碰的標的……房子和創業才是主場。</div>';
-    return;
-  }
-  const picks=avail.slice().sort((a,b)=> (rng(a.id.length+G.year)-rng(b.id.length+G.year))).slice(0,2);
-  box.innerHTML = bizH + (picks.map(s=>{const h=futureHint(s.id); return h?
-    `<div class="hint">關於 <b>${h.name}</b>：<span class="${h.cls}">${h.txt}</span></div>`:"";}).join("")
-    || '<div class="hint">記憶一片空白……</div>');
-}
-
-// ---- 交易視窗 ----
-let trade = null; // {id, side:'buy'|'sell'}
-function maxBuyable(id){ const p=priceOf(id,G.year); return p? Math.floor(G.cash/(p*(1+FEE_RATE))):0; }
-function openTrade(id, side){
-  const p=priceOf(id,G.year); if(!p) return;
-  trade={id, side};
-  document.getElementById("m-title").textContent=(side==="buy"?"買進 ":"賣出 ")+stockById[id].fictionName;
-  const heldNow=G.holdings[id];
-  const avgNow = heldNow>0 ? G.costBasis[id]/heldNow : null;
-  document.getElementById("m-meta").innerHTML=
-    `現價 <b>$${fmtPx(p)}</b> ｜ 現金 ${FMT(G.cash)}<br>持有 ${heldNow.toLocaleString()} 股`
-    + (avgNow!=null?` ｜ 均價 <b>$${fmtPx(avgNow)}</b>（含費）`:'');
-  const q=document.getElementById("m-qty");
-  const def = side==="buy" ? Math.min(1000, maxBuyable(id)) : Math.min(1000, G.holdings[id]);
-  q.value = def>0?def:0;
-  const conf=document.getElementById("m-confirm");
-  conf.className = side==="buy"?"buy":"sell";
-  conf.textContent = side==="buy"?"確認買進":"確認賣出";
-  updatePreview();
-  document.getElementById("trade-modal").hidden=false;
-  q.focus(); q.select();
-}
-function closeTrade(){ document.getElementById("trade-modal").hidden=true; trade=null; }
-function currentQty(){
-  let q=parseInt(document.getElementById("m-qty").value)||0;
-  if(q<0)q=0;
-  return q;
-}
-function updatePreview(){
-  if(!trade) return;
-  const p=priceOf(trade.id,G.year);
-  let q=currentQty();
-  const cap = trade.side==="buy"? maxBuyable(trade.id) : G.holdings[trade.id];
-  const over = q>cap;
-  if(over) q=cap; // 預覽以可執行上限為準
-  const gross=p*q;
-  const fee=Math.round(gross*FEE_RATE);
-  const box=document.getElementById("m-preview");
-  if(trade.side==="buy"){
-    const total=Math.round(gross)+fee;
-    box.innerHTML=
-      `<div class="row"><span>成交金額</span><span>${FMT(gross)}</span></div>
-       <div class="row"><span>手續費 0.1425%</span><span>${FMT(fee)}</span></div>
-       <div class="row total"><span>合計支出</span><span>${FMT(total)}</span></div>
-       <div class="row"><span>交易後現金</span><span>${FMT(G.cash-total)}</span></div>
-       ${over?'<div class="row warn"><span>⚠ 現金上限</span><span>最多 '+cap.toLocaleString()+' 股</span></div>':''}`;
-  }else{
-    const tax=Math.round(gross*TAX_RATE);
-    const net=Math.round(gross)-fee-tax;
-    box.innerHTML=
-      `<div class="row"><span>成交金額</span><span>${FMT(gross)}</span></div>
-       <div class="row"><span>手續費 0.1425%</span><span>-${FMT(fee)}</span></div>
-       <div class="row"><span>證交稅 0.3%</span><span>-${FMT(tax)}</span></div>
-       <div class="row total"><span>實得現金</span><span>${FMT(net)}</span></div>
-       ${over?'<div class="row warn"><span>⚠ 持股上限</span><span>最多 '+cap.toLocaleString()+' 股</span></div>':''}`;
-  }
-}
-function confirmTrade(){
-  if(!trade) return;
-  const {id,side}=trade;
-  const p=priceOf(id,G.year);
-  let q=currentQty();
-  if(side==="buy"){
-    q=Math.min(q, maxBuyable(id));
-    if(q<=0){ closeTrade(); return; }
-    const total=Math.round(p*q)+Math.round(p*q*FEE_RATE);
-    G.cash-=total; G.holdings[id]+=q; G.costBasis[id]+=total;   // 平均成本含手續費
-    pushLog("買進 "+stockById[id].fictionName+" "+q.toLocaleString()+" 股 @"+p+"（含費 "+FMT(total)+"）");
-  }else{
-    q=Math.min(q, G.holdings[id]);
-    if(q<=0){ closeTrade(); return; }
-    const gross=Math.round(p*q);
-    const net=gross-Math.round(p*q*FEE_RATE)-Math.round(p*q*TAX_RATE);
-    const before=G.holdings[id];
-    G.cash+=net; G.holdings[id]-=q;
-    // 賣出後按比例沖銷成本基礎；全部賣光歸零
-    G.costBasis[id] = G.holdings[id]>0 ? G.costBasis[id]*(G.holdings[id]/before) : 0;
-    pushLog("賣出 "+stockById[id].fictionName+" "+q.toLocaleString()+" 股 @"+p+"（實得 "+FMT(net)+"）");
-  }
-  closeTrade(); render();
-}
-
-// ---- 房地產交易視窗 ----
-let ptrade=null;   // {kind:'buy', typeId} 或 {kind:'sell', pid}
-function openBuyProp(typeId){
-  const t=propTypeById[typeId];
-  ptrade={kind:"buy", typeId, fin:"loan"};
-  document.getElementById("p-title").textContent="買進 "+t.name+"（"+t.size+" 坪）";
-  document.getElementById("p-meta").innerHTML=
-    `每坪 ${FMT(pingPrice(G.year))} ｜ 現金 ${FMT(G.cash)}`;
-  document.getElementById("p-fin").hidden=false;
-  document.querySelectorAll("#p-fin [data-fin]").forEach(b=>
-    b.classList.toggle("active", b.dataset.fin==="loan"));
-  renderBuyPreview();
-  document.getElementById("prop-modal").hidden=false;
-}
-function renderBuyPreview(){
-  if(!ptrade || ptrade.kind!=="buy") return;
-  const t=propTypeById[ptrade.typeId], price=propPriceAt(ptrade.typeId,G.year);
-  const cost=Math.round(price*BUY_COST), rent=Math.round(price*t.rent);
-  let html, need;
-  if(ptrade.fin==="loan"){
-    const down=Math.round(price*(1-LTV)), loan=price-down, pay=annuity(loan);
-    need=down+cost;
-    html=
-      `<div class="row"><span>房屋總價</span><span>${FMT(price)}</span></div>
-       <div class="row"><span>頭期款 20%</span><span>${FMT(down)}</span></div>
-       <div class="row"><span>銀行貸款 80%</span><span>${FMT(loan)}</span></div>
-       <div class="row"><span>契稅代書 ${(BUY_COST*100).toFixed(0)}%</span><span>${FMT(cost)}</span></div>
-       <div class="row total"><span>需付現金</span><span>${FMT(need)}</span></div>
-       <div class="row"><span>預估年租金</span><span class="up">+${FMT(rent)}</span></div>
-       <div class="row"><span>年付房貸（本利攤 ${LOAN_YEARS} 年）</span><span class="down">-${FMT(pay)}</span></div>
-       <div class="row"><span>年淨現金流</span><span class="${rent-pay>=0?'up':'down'}">${rent-pay>=0?'+':''}${FMT(rent-pay)}</span></div>`;
-  }else{
-    need=price+cost;
-    html=
-      `<div class="row"><span>房屋總價</span><span>${FMT(price)}</span></div>
-       <div class="row"><span>契稅代書 ${(BUY_COST*100).toFixed(0)}%</span><span>${FMT(cost)}</span></div>
-       <div class="row total"><span>需付現金（無貸款）</span><span>${FMT(need)}</span></div>
-       <div class="row"><span>預估年租金（無房貸支出）</span><span class="up">+${FMT(rent)}</span></div>`;
-  }
-  const short=need>G.cash;
-  document.getElementById("p-preview").innerHTML = html +
-    (short?'<div class="row warn"><span>⚠ 現金不足</span><span>差 '+FMT(need-G.cash)+'</span></div>':'');
-  const c=document.getElementById("p-confirm");
-  c.className="buy"; c.textContent="確認買進"; c.disabled=short; c.style.opacity=short?.4:1;
-}
-function openSellProp(pid){
-  const p=G.props.find(x=>x.pid===pid); if(!p) return;
-  const t=propTypeById[p.typeId], val=propValue(p);
-  const fee=Math.round(val*SELL_COST), net=val-fee-p.loan, gain=net-p.cashIn;
-  ptrade={kind:"sell", pid};
-  document.getElementById("p-fin").hidden=true;
-  document.getElementById("p-title").textContent="賣出 "+t.name+"（第"+p.buyYear+"年購入）";
-  document.getElementById("p-meta").innerHTML=`購入總價 ${FMT(p.buyPrice)} ｜ 現值 ${FMT(val)}`;
-  document.getElementById("p-preview").innerHTML=
-    `<div class="row"><span>目前市值</span><span>${FMT(val)}</span></div>
-     <div class="row"><span>仲介與稅 ${(SELL_COST*100).toFixed(0)}%</span><span>-${FMT(fee)}</span></div>
-     <div class="row"><span>清償貸款</span><span>-${FMT(p.loan)}</span></div>
-     <div class="row total"><span>實得現金</span><span>${FMT(net)}</span></div>
-     <div class="row"><span>這筆總損益</span><span class="${gain>=0?'up':'down'}">${gain>=0?'+':''}${FMT(gain)}</span></div>`;
-  const c=document.getElementById("p-confirm");
-  c.className="sell"; c.textContent="確認賣出"; c.disabled=false; c.style.opacity=1;
-  document.getElementById("prop-modal").hidden=false;
-}
-function closeProp(){ document.getElementById("prop-modal").hidden=true; ptrade=null; }
-function confirmProp(){
-  if(!ptrade) return;
-  if(ptrade.kind==="buy"){
-    const t=propTypeById[ptrade.typeId], price=propPriceAt(ptrade.typeId,G.year);
-    const cost=Math.round(price*BUY_COST);
-    const useLoan=ptrade.fin==="loan";
-    const down=useLoan? Math.round(price*(1-LTV)) : price;
-    const loan=price-down;
-    const need=down+cost;
-    if(need>G.cash){ closeProp(); return; }
-    G.cash-=need;
-    G.props.push({pid:++G.propSeq, typeId:ptrade.typeId, buyYear:G.year,
-      buyPrice:price, loan, payment:useLoan?annuity(loan):0, cashIn:need});
-    pushLog("買進 "+t.name+"（"+t.size+"坪，總價"+FMT(price)+"，"+
-      (useLoan?"自備"+FMT(need)+"，貸款"+FMT(loan):"全額現金 "+FMT(need))+"）");
-  }else{
-    const i=G.props.findIndex(x=>x.pid===ptrade.pid);
-    if(i<0){ closeProp(); return; }
-    const p=G.props[i], t=propTypeById[p.typeId], val=propValue(p);
-    const net=val-Math.round(val*SELL_COST)-p.loan;
-    G.cash+=net; G.props.splice(i,1);
-    pushLog("賣出 "+t.name+"（現值"+FMT(val)+"，清貸後實得"+FMT(net)+"）");
-  }
-  closeProp(); render();
-}
-
-// ---- 創業邏輯 ----
-let bizModal=null;   // 'new' | 'expand' | null
-function bizRoom(){
-  const scn=scnOfYear(G.year); if(!scn) return 0;
-  const used=(G.biz && G.biz.scnStart===scn.start)? G.biz.invested : 0;
-  return Math.max(0, scn.cap-used);
-}
-function openBiz(expand){
-  const scn=scnOfYear(G.year);
-  if(!scn) return;
-  if(expand){ if(!G.biz || G.biz.scnStart!==scn.start) return; }
-  else if(G.biz || G.bizDone[scn.start]) return;
-  bizModal=expand?"expand":"new";
-  const cap=Math.min(bizRoom(), G.cash);
-  document.getElementById("b-title").textContent=
-    (expand?"展店加碼「":"投入「")+scn.name+"」· "+scn.biz;
-  document.getElementById("b-meta").innerHTML=
-    `現金 ${FMT(G.cash)} ｜ 上限剩餘 ${FMT(bizRoom())} ｜ ${expand?"展店費":"開辦費"} ${(SETUP_COST*100).toFixed(0)}%`;
-  document.getElementById("b-confirm").textContent=expand?"確認展店":"確認創業";
-  const q=document.getElementById("b-amt");
-  q.max=cap; q.value=Math.min(cap, Math.max(0,Math.floor(G.cash/2)));
-  updateBizPreview();
-  document.getElementById("biz-modal").hidden=false;
-  q.focus(); q.select();
-}
-function closeBizModal(){ document.getElementById("biz-modal").hidden=true; bizModal=null; }
-function bizAmt(){
-  let a=parseInt(document.getElementById("b-amt").value)||0;
-  return Math.max(0, Math.min(a, bizRoom(), G.cash));
-}
-function updateBizPreview(){
-  if(!bizModal) return;
-  const scn=scnOfYear(G.year), a=bizAmt();
-  const setup=Math.round(a*SETUP_COST), yearsLeft=scn.start+4-G.year+1;
-  document.getElementById("b-preview").innerHTML=
-    `<div class="row"><span>投入資金</span><span>${FMT(a)}</span></div>
-     <div class="row"><span>${bizModal==="expand"?"展店費":"開辦費"} ${(SETUP_COST*100).toFixed(0)}%</span><span>-${FMT(setup)}</span></div>
-     <div class="row total"><span>${bizModal==="expand"?"新增事業價值":"事業起始價值"}</span><span>${FMT(a-setup)}</span></div>
-     <div class="row"><span>風口剩餘</span><span>${yearsLeft} 年（結束自動變現）</span></div>
-     <div class="row"><span>提前收掉</span><span>現值 ×${(1-EXIT_HAIRCUT).toFixed(2)}</span></div>`;
-}
-function confirmBiz(){
-  const scn=scnOfYear(G.year), a=bizAmt();
-  if(!scn || a<=0){ closeBizModal(); return; }
-  if(bizModal==="expand" && G.biz && G.biz.scnStart===scn.start){
-    G.cash-=a;
-    G.biz.invested+=a;
-    G.biz.value+=Math.round(a*(1-SETUP_COST));
-    pushLog("展店加碼「"+scn.name+"」"+FMT(a)+"（展店費燒掉 "+FMT(Math.round(a*SETUP_COST))+"）");
-  }else if(bizModal==="new" && !G.biz){
-    G.cash-=a;
-    G.biz={ scnStart:scn.start, invested:a, value:Math.round(a*(1-SETUP_COST)) };
-    pushLog("創業！投入「"+scn.name+"」"+FMT(a)+"（開辦費燒掉 "+FMT(Math.round(a*SETUP_COST))+"）");
-  }
-  closeBizModal(); render();
-}
-function exitBizEarly(){
-  if(!G.biz) return;
-  const scn=SCENARIOS.find(s=>s.start===G.biz.scnStart);
-  const got=Math.round(G.biz.value*(1-EXIT_HAIRCUT));
-  G.cash+=got; G.bizDone[scn.start]=true;
-  pushLog("提前頂讓「"+scn.name+"」，實得 "+FMT(got)+"（折價 "+(EXIT_HAIRCUT*100).toFixed(0)+"%）");
-  G.biz=null; render();
-}
-// 每年結算事業：套劇本倍率＋雜訊；窗口結束自動變現
-function applyBizYear(){
-  if(!G.biz) return;
-  const scn=SCENARIOS.find(s=>s.start===G.biz.scnStart);
-  const idx=G.year-1-scn.start;            // 剛過完的那一年在劇本中的位置
-  if(idx>=0 && idx<scn.path.length){
-    const noise=1+(rng(G.year*17+scn.start*7)*2-1)*0.15;
-    let mult=scn.path[idx]*noise + partnerLuckBiz();   // 伴侶財運偏移中心
-    // 財神附體（luck 2）把地雷傷害砍半
-    if(partnerLuck()>=2 && mult<1) mult=1-(1-mult)*0.5;
-    mult=Math.max(0,mult);
-    const before=G.biz.value;
-    G.biz.value=Math.max(0, Math.round(G.biz.value*mult));
-    const d=G.biz.value-before;
-    if(scn.start===26 && d<0) G.flags.dotcomHurt=true;  // 達康賠錢＝踩到雷
-    const luckNote = partnerLuckBiz()>0?"（伴侶帶財）":partnerLuckBiz()<0?"（伴侶帶衰）":"";
-    pushLog("「"+scn.name+"」年度結算 "+(d>=0?"+":"")+FMT(d)+luckNote+"（現值 "+FMT(G.biz.value)+"）");
-  }
-  if(G.year>scn.start+4){                  // 風口結束，自動變現
-    G.cash+=G.biz.value; G.bizDone[scn.start]=true;
-    pushLog("風口「"+scn.name+"」落幕，事業變現 "+FMT(G.biz.value)+"。");
-    G.biz=null;
-  }
-}
-
-// ================= 家庭：伴侶與孩子每年結算 =================
-function applyFamily(){
-  if(!G.partner) return;
-  let cost=FAMILY_COST, kidIncomeSum=0, bleedSum=0;
-  for(const k of G.kids){
-    const age=G.year-k.bornYear;
-    if(age>=0 && age<18){                       // 成長中：養育成本＋能力/品格累積
-      // 富養：能力高、但品格波動大（易寵壞）；窮養：能力平、品格穩且高（有骨氣）
-      if(k.upbring==='rich'){ cost+=RICH_COST; k.abil+=0.307+Math.random()*1.22;  k.char+=Math.random()*2.45-0.815; }
-      else                  { cost+=POOR_COST; k.abil+=-0.059+Math.random()*1.22; k.char+=0.017+Math.random()*1.632; }
-      // 才藝班：學費＋能力，累積機率學成一技之長
-      if(k.talentEnrolled && !k.talentMastered && k.talentField){
-        cost+=TALENT_COST; k.talentProg++; k.abil+=0.5;
-        if(Math.random()<TALENT_MASTER_PER_YEAR){
-          k.talentMastered=true; k.abil+=3;
-          const tf=talentById[k.talentField];
-          pushLog("🌟「"+k.name+"」的"+tf.name+"才藝學成了，展現"+tf.career+"的天分！");
-          toast(tf.ico+" "+k.name+" "+tf.name+"學成！");
+    const ageOf = gy => 19 + gy;
+    const ACHIEVEMENTS = [
+      {id:'m1',   ico:'💰', name:'第一桶金',   pts:5,  desc:'總資產首破 100 萬',    chk:()=>netWorth()>=1000000},
+      {id:'m2',   ico:'🤑', name:'千萬富翁',   pts:15, desc:'總資產首破 1000 萬',   chk:()=>netWorth()>=10000000},
+      {id:'m3',   ico:'🏦', name:'億萬身家',   pts:40, desc:'總資產首破 1 億',      chk:()=>netWorth()>=100000000},
+      {id:'biz10',ico:'🐷', name:'風口飛豬',   pts:20, desc:'單一事業現值達投入的 10 倍', chk:()=>G.biz && G.biz.value>=G.biz.invested*10},
+      {id:'ll3',  ico:'🏘️', name:'包租公',     pts:15, desc:'同時持有 3 間房產',    chk:()=>G.props.length>=3},
+      {id:'ll5',  ico:'🏙️', name:'房產大亨',   pts:30, desc:'同時持有 5 間房產',    chk:()=>G.props.length>=5},
+      {id:'dodge',ico:'🕳️', name:'躲過達康',   pts:15, desc:'達康狂潮落幕，你毫髮無傷', chk:()=>G.year>30 && !G.flags.dotcomHurt},
+      {id:'wed',  ico:'💍', name:'成家',       pts:10, desc:'步入婚姻',             chk:()=>!!G.partner},
+      {id:'kid',  ico:'👶', name:'為人父母',   pts:10, desc:'迎接第一個孩子',       chk:()=>G.kids.length>0},
+      {id:'good', ico:'🎓', name:'虎父無犬子', pts:25, desc:'養出一個會賺錢的孩子', chk:()=>G.kids.some(k=>k.outcome==='earner')},
+      {id:'talent',ico:'🌟',name:'一技之長',   pts:10, desc:'栽培孩子學成一項才藝', chk:()=>G.kids.some(k=>k.talentMastered)},
+      {id:'boss', ico:'🚀', name:'創業家族',   pts:20, desc:'養出一個創業當老闆的孩子', chk:()=>G.kids.some(k=>k.job==='founder')},
+      {id:'angel',ico:'😇', name:'天使投資人', pts:20, desc:'資助子女創業並開花結果', chk:()=>!!G.flags.angelWin},
+      {id:'heir', ico:'👑', name:'後繼有人',   pts:20, desc:'指定一位接班人',       chk:()=>!!G.successor},
+      {id:'jack', ico:'🎰', name:'天選之人',   pts:30, desc:'中過樂透頭獎',         chk:()=>G.lotto.jackpotHit},
+      {id:'champ',ico:'🏆', name:'同學會之光', pts:25, desc:'在同學會奪得第一',     chk:()=>G.flags.reunionChamp},
+      {id:'survive',ico:'🎂',name:'圓滿一生',  pts:15, desc:'走完 50 年人生',       chk:()=>G.year>=DATA.meta.gameYears},
+    ];
+    function achPtsTotal(){ let p=0; for(const a of ACHIEVEMENTS) if(G.ach[a.id]) p+=a.pts; return p; }
+    function checkAchievements(){
+      for(const a of ACHIEVEMENTS){
+        if(!G.ach[a.id] && a.chk && a.chk()){
+          G.ach[a.id]=true;
+          pushLog("🏆 解鎖成就「"+a.name+"」（+"+a.pts+" 點）");
+          toast("🏆 成就解鎖：" + a.name + "  +" + a.pts);
         }
       }
     }
-    if(age===18 && !k.resolved) resolveKid(k);
-    if(age>18 && k.resolved){
-      if(k.outcome==='earner'){ const inc=kidIncome(k); G.cash+=inc; kidIncomeSum+=inc; }
-      else if(k.outcome==='wastrel' && !k.redeemed){
-        const bleed=Math.max(100000, Math.round(Math.abs(netWorth())*0.02));
-        G.cash-=bleed; bleedSum+=bleed;
+    function toast(msg){
+      const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+      document.body.appendChild(t);
+      setTimeout(()=>{ t.style.transition='opacity .4s'; t.style.opacity='0'; setTimeout(()=>t.remove(),400); }, 2600);
+    }
+
+    const REUNIONS = [
+      {year:11, age:30, pool: 5000000,  npcMax:25},
+      {year:21, age:40, pool:15000000,  npcMax:55},
+      {year:31, age:50, pool:30000000,  npcMax:95},
+      {year:41, age:60, pool:50000000,  npcMax:140},
+    ];
+    const REUNION_SHARE=[0.50,0.28,0.15,0.07,0.03,0];
+    const reunionOfYear = y => REUNIONS.find(r=>r.year===y);
+
+    const IMG_BASE = "assets/partners/";
+    const PERSONALITIES = [
+      {id:'jinx', name:'掃把星',   luck:-1, biz:-0.08, desc:'衰事跟著跑，創業老踩雷'},
+      {id:'plain',name:'平凡',     luck: 0, biz: 0.00, desc:'不帶財也不帶衰，安穩過日子'},
+      {id:'lucky',name:'小旺',     luck: 1, biz: 0.05, desc:'偶爾帶點好運，事業順一些'},
+      {id:'god',  name:'財神附體', luck: 2, biz: 0.12, desc:'財運亨通，連地雷都能踩成黃金'},
+      {id:'curse',name:'剋夫剋妻', luck:-1, biz:-0.05, desc:'命帶刑剋，另一半恐有血光病災'},
+    ];
+    const PERS_WEIGHT=[2,4,3,1,1];
+    const CURSE_ILL_PROB=0.028;
+    const pnames={
+      boy:["志明","家豪","俊傑","建宏","宗翰","冠廷","承恩"],
+      girl:["淑芬","雅婷","怡君","美玲","佳穎","心怡","詩涵"]
+    };
+    const VIBES=["笑起來很療癒","講話直來直往","看起來很顧家","有點神秘難懂","精打細算型","不折不扣樂天派","文靜內斂","活力充沛","談吐很有想法","略帶迷糊的可愛"];
+    function partnerImg(gender,n){ return IMG_BASE+"partner_"+gender+"_"+String(n).padStart(2,'0')+".webp"; }
+    function pickWeighted(weights){
+      const s=weights.reduce((a,b)=>a+b,0); let r=Math.random()*s;
+      for(let i=0;i<weights.length;i++){ if((r-=weights[i])<0) return i; } return weights.length-1;
+    }
+    function partnerLuckBiz(){ return G.partner ? PERSONALITIES.find(p=>p.id===G.partner.pers).biz : 0; }
+    function partnerLuck(){ return G.partner ? PERSONALITIES.find(p=>p.id===G.partner.pers).luck : 0; }
+    const FAMILY_COST = 80000;
+    const RICH_COST=300000, POOR_COST=60000;
+    const REDEEM_COST=3000000, REDEEM_PROB=0.25;
+    const kidNames=["小寶","阿福","妞妞","小傑","晴晴","阿豪","貝貝","小安","囡囡","阿哲"];
+    const TALENT_FIELDS=[
+      {id:'music',ico:'🎵',name:'音樂',career:'音樂家'},
+      {id:'sport',ico:'⚽',name:'體育',career:'運動員'},
+      {id:'art',  ico:'🎨',name:'美術',career:'設計師'},
+      {id:'code', ico:'💻',name:'程式',career:'工程師'},
+      {id:'biz',  ico:'💼',name:'商業',career:'小老闆'},
+    ];
+    const talentById=Object.fromEntries(TALENT_FIELDS.map(t=>[t.id,t]));
+    const TALENT_COST=120000, TALENT_MASTER_PER_YEAR=0.16;
+    const ASK_PROB=0.13, ASK_COOLDOWN=3;
+    function kidIncome(k){
+      const abil = k.finalAbil ?? k.abil;
+      let base = 300000*(1+abil/20);
+      if(k.job==='founder')  base*=1.6;
+      if(k.talentMastered)   base*=1.15;
+      return Math.round(base*(k.successor?1.5:1));
+    }
+    const LOTTO_COST=100;
+    function drawTicket(boosted){
+      const pj = boosted?0.02:0.0000002;
+      if(Math.random()<pj) return 'JACK';
+      const x=Math.random();
+      if(x<0.00001) return 1000000;
+      if(x<0.001)   return 10000;
+      if(x<0.02)    return 500;
+      if(x<0.08)    return 100;
+      return 0;
+    }
+
+    let G;
+    let APP_HTML;
+    function newGame(){
+      const app=document.getElementById("app");
+      if(typeof APP_HTML==="string" && !document.getElementById("next-btn")){
+        app.innerHTML=APP_HTML; bindAppEvents();
       }
+      G={ year:1, cash:START_CASH, holdings:{}, costBasis:{}, props:[], propSeq:0,
+          biz:null, bizDone:{}, netHist:[], log:[],
+          ach:{}, partner:null, kids:[], kidSeq:0, successor:null, illness:null,
+          reunionDone:{}, flags:{},
+          lotto:{spent:0, won:0, hintYear:0, jackpotHit:false, lastPlayYear:0} };
+      DATA.stocks.forEach(s=>{ G.holdings[s.id]=0; G.costBasis[s.id]=0; });
+      pushLog("重生了。手上有 "+FMT(START_CASH)+" 起家資金。");
+      switchTab("home");
+      render();
     }
-  }
-  G.cash-=cost;
-  let msg="家庭開銷 -"+FMT(cost);
-  if(kidIncomeSum>0) msg+="，子女孝親 +"+FMT(kidIncomeSum);
-  if(bleedSum>0)     msg+="，敗家子揮霍 -"+FMT(bleedSum);
-  pushLog("👨‍👩‍👧 "+msg+"（淨"+((-cost+kidIncomeSum-bleedSum)>=0?"+":"")+FMT(-cost+kidIncomeSum-bleedSum)+"）");
-}
-// 剋夫/剋妻：另一半命帶刑剋，本人可能突發重病，數年內病逝（回傳 true 代表已離世）
-function applyIllness(){
-  // 觸發：目前有剋星伴侶且尚未患病
-  if(!G.illness && G.partner && G.partner.pers==='curse' && Math.random()<CURSE_ILL_PROB){
-    G.illness={ yearsLeft: 3+Math.floor(Math.random()*3) };   // 3～5 年
-    pushLog("🩸 突發重病！醫生說……可能撐不了幾年了。（伴侶命帶刑剋）");
-    toast("🩸 血光之災：重病纏身");
-  }
-  if(G.illness){
-    // 每年沉重醫藥費
-    const med=Math.max(300000, Math.round(Math.abs(netWorth())*0.03));
-    G.cash-=med;
-    G.illness.yearsLeft--;
-    if(G.illness.yearsLeft<=0){
-      pushLog("🕯️ 纏綿病榻多年後，你在 "+ageOf(G.year)+" 歲這年撒手人寰。");
-      endGame('illness');
-      return true;
+    function stockValue(){
+      let v=0;
+      for(const s of DATA.stocks){ const p=priceOf(s.id,G.year); if(p) v+=p*G.holdings[s.id]; }
+      return v;
     }
-    pushLog("🏥 重病調養，醫藥費 -"+FMT(med)+"（估計還剩 "+G.illness.yearsLeft+" 年）");
-  }
-  return false;
-}
-function resolveKid(k){
-  const luck=partnerLuck();
-  const abil=k.abil+luck*1.35, char=k.char+luck*2.7;   // 伴侶財運同時影響下一代
-  k.finalAbil=abil; k.finalChar=char;
-  const tf=k.talentMastered?talentById[k.talentField]:null;
-  if(char<7){ k.outcome='wastrel'; k.job=null; }               // 品格不足＝敗家
-  else if(abil>=13 || (k.talentMastered && abil>=10)){         // 出息：一技之長門檻較低
-    k.outcome='earner';
-    // 商業才藝 or 能力極高 or 隨機 → 創業家；否則當職員
-    k.job = (k.talentField==='biz'&&k.talentMastered) || abil>=16 || Math.random()<0.3 ? 'founder':'employee';
-  } else { k.outcome='average'; k.job='employee'; }
-  k.resolved=true;
-  const career = k.outcome==='wastrel' ? '長成了敗家子 💸'
-    : k.job==='founder' ? '出來創業當老闆'+(tf?`的${tf.career}`:'')+' 🚀'
-    : k.outcome==='earner' ? (tf?`成了吃香的${tf.career} 🎓`:'成了會賺錢的上班族 🎓')
-    : '平凡自立、安穩上班';
-  pushLog("👶「"+k.name+"」成年了——"+career+"。");
-  toast((k.outcome==='earner'?(k.job==='founder'?'🚀':'🎓'):k.outcome==='wastrel'?'💸':'🙂')+" "+k.name+" 成年："+career);
-}
-function tryBirth(){
-  if(!G.partner) return;
-  if(ageOf(G.year)>49) return;                  // 過了生育年齡
-  if(reunionOfYear(G.year)) return;             // 避免和同學會同年跳兩個視窗
-  if(Math.random()>=0.16) return;
-  const twin=Math.random()<0.10;
-  const n=twin?2:1;
-  pendingBabies=[];
-  for(let i=0;i<n;i++){
-    const gender=Math.random()<0.5?'boy':'girl';
-    pendingBabies.push({ id:++G.kidSeq, bornYear:G.year, gender,
-      name:kidNames[(G.kidSeq-1)%kidNames.length], abil:0, char:0,
-      upbring:null, resolved:false, redeemed:false, successor:false,
-      talentField:null, talentEnrolled:false, talentProg:0, talentMastered:false,
-      job:null, askCooldown:0 });
-  }
-  openBaby(twin);
-}
-let pendingBabies=[];
-function openBaby(twin){
-  const who=pendingBabies.map(b=>b.name).join("、");
-  document.getElementById('baby-body').innerHTML=
-    `<h3>${twin?'🎉 恭喜，是雙胞胎！':'🎉 恭喜，孩子出生了'}</h3>
-     <div class="meta">「${who}」報到${twin?'（養育成本雙倍）':''}。你打算怎麼栽培？</div>
-     <div class="preview">
-       <div class="row"><b>富養</b><span>每年 ${FMT(RICH_COST)}/人 · 資源多、能力強，但<span class="down">容易寵壞</span></span></div>
-       <div class="row"><b>窮養</b><span>每年 ${FMT(POOR_COST)}/人 · 吃苦耐勞、<span class="up">有骨氣</span>，但資源少</span></div>
-     </div>
-     <div class="actions">
-       <button class="buy" onclick="chooseUpbring('rich')">富養</button>
-       <button onclick="chooseUpbring('poor')">窮養</button>
-     </div>`;
-  document.getElementById('baby-modal').hidden=false;
-}
-function chooseUpbring(mode){
-  for(const b of pendingBabies){ b.upbring=mode; G.kids.push(b); }
-  pushLog("👶 迎接新成員："+pendingBabies.map(b=>b.name).join("、")+"（"+(mode==='rich'?'富養':'窮養')+"）。");
-  pendingBabies=[];
-  document.getElementById('baby-modal').hidden=true;
-  checkAchievements(); render();
-}
-function redeemKid(id){
-  const k=G.kids.find(x=>x.id===id); if(!k||k.outcome!=='wastrel'||k.redeemed) return;
-  if(G.cash<REDEEM_COST){ toast("現金不足以補救（需 "+FMT(REDEEM_COST)+"）"); return; }
-  G.cash-=REDEEM_COST;
-  if(Math.random()<REDEEM_PROB){
-    k.outcome='average'; k.redeemed=true;
-    pushLog("💰 花 "+FMT(REDEEM_COST)+" 為「"+k.name+"」善後——這回浪子回頭了。");
-    toast("🙏 "+k.name+" 回頭了");
-  }else{
-    pushLog("💰 花 "+FMT(REDEEM_COST)+" 想拉「"+k.name+"」一把——錢丟水裡，惡習難改。");
-    toast("😩 補救失敗");
-  }
-  render();
-}
-function appointSuccessor(id){
-  const k=G.kids.find(x=>x.id===id); if(!k||k.outcome!=='earner') return;
-  for(const x of G.kids) x.successor=false;
-  k.successor=true; G.successor=k.id;
-  pushLog("👑 指定「"+k.name+"」為接班人，家業後繼有人。");
-  checkAchievements(); render();
-}
+    function propValue(p){ return propPriceAt(p.typeId,G.year); }
+    function propEquity(){ let e=0; for(const p of G.props) e+=propValue(p)-p.loan; return e; }
+    function totalLoan(){ let l=0; for(const p of G.props) l+=p.loan; return l; }
+    function bizValue(){ return G.biz ? G.biz.value : 0; }
+    function netWorth(){ return G.cash + stockValue() + propEquity() + bizValue(); }
+    function pushLog(t){ G.log.unshift("第"+G.year+"年("+realYearOf(G.year)+")：" + t); }
 
-// ---- 才藝班 ----
-let talentKidId=null;
-function openTalent(id){
-  const k=G.kids.find(x=>x.id===id); if(!k) return;
-  talentKidId=id;
-  const enrolled=k.talentEnrolled&&k.talentField;
-  document.getElementById('talent-body').innerHTML=
-    `<h3>🎒 栽培「${k.name}」的才藝</h3>
-     <div class="meta">每年學費 ${FMT(TALENT_COST)}，持續栽培有機會<b>學成一技之長</b>——成年後可能靠這門本事吃飯，出頭天。${enrolled?'<br>目前正在學：<b>'+talentById[k.talentField].name+'</b>（可換領域重新開始）':''}</div>
-     <div class="picks">${TALENT_FIELDS.map(t=>
-       `<div class="pcard ${k.talentField===t.id?'sel':''}" onclick="enrollTalent(${id},'${t.id}')">
-          <div style="font-size:34px">${t.ico}</div>
-          <div class="pn">${t.name}</div><div class="pd">將來的${t.career}</div>
-        </div>`).join('')}</div>`;
-  document.getElementById('talent-modal').hidden=false;
-}
-function enrollTalent(id,fieldId){
-  const k=G.kids.find(x=>x.id===id); if(!k) return;
-  if(k.talentField!==fieldId){ k.talentField=fieldId; k.talentProg=0; k.talentMastered=false; }
-  k.talentEnrolled=true;
-  pushLog("🎒 讓「"+k.name+"」開始學"+talentById[fieldId].name+"（每年學費 "+FMT(TALENT_COST)+"）。");
-  document.getElementById('talent-modal').hidden=true;
-  render();
-}
-function quitTalent(id){
-  const k=G.kids.find(x=>x.id===id); if(!k) return;
-  k.talentEnrolled=false;
-  pushLog("🎒「"+k.name+"」暫停了才藝課。");
-  render();
-}
+    function rng(seed){ let x=Math.sin(seed)*10000; return x-Math.floor(x); }
+    function futureHint(id){
+      const now=priceOf(id,G.year); if(!now) return null;
+      let fut=null;
+      for(let y=G.year+3;y<=Math.min(G.year+4,DATA.meta.gameYears);y++){ if(priceOf(id,y)){fut=priceOf(id,y);break;} }
+      if(!fut) return null;
+      const ret=(fut-now)/now;
+      const noise=(rng(G.year*7 + id.length*31)*2-1)*0.15;
+      const r=ret+noise;
+      let txt, cls;
+      if(r>0.6){txt="會<b>狂飆</b>，別錯過";cls="up";}
+      else if(r>0.2){txt="印象中會<b>上漲</b>";cls="up";}
+      else if(r>-0.1){txt="好像<b>差不多、盤整</b>";cls="";}
+      else if(r>-0.3){txt="似乎會<b>走跌</b>，小心";cls="down";}
+      else {txt="記得會<b>崩很慘</b>";cls="down";}
+      if(rng(G.year*3 + id.length*5)<0.12){txt="……這段記得不太清楚了";cls="";}
+      return {txt,cls,name:stockById[id].fictionName};
+    }
+    function bizHintHtml(){
+      const scn=scnOfYear(G.year);
+      if(!scn || G.bizDone[scn.start]) return "";
+      if(rng(scn.start*13+3)<0.10) return `<div class="hint">關於「${scn.name}」這波……記不清了。</div>`;
+      return `<div class="hint">關於風口「<b>${scn.name}</b>」：<span class="${scn.hintCls}">${scn.hint}</span></div>`;
+    }
+    function renderHints(){
+      const avail=DATA.stocks.filter(s=>priceOf(s.id,G.year));
+      const box=document.getElementById("hints");
+      const bizH=bizHintHtml();
+      if(!avail.length){
+        box.innerHTML = bizH + '<div class="hint">這個年代股市還沒你能碰的標的……房子和創業才是主場。</div>';
+        return;
+      }
+      const picks=avail.slice().sort((a,b)=> (rng(a.id.length+G.year)-rng(b.id.length+G.year))).slice(0,2);
+      box.innerHTML = bizH + (picks.map(s=>{const h=futureHint(s.id); return h?
+        `<div class="hint">關於 <b>${h.name}</b>：<span class="${h.cls}">${h.txt}</span></div>`:"";}).join("")
+        || '<div class="hint">記憶一片空白……</div>');
+    }
 
-// ---- 成年子女跟家裡要錢 ----
-let pendingAskCtx=null;
-function maybeKidAsk(){
-  if(anyModalOpen()) return;                 // 已有其他事件視窗就不疊加
-  const cands=G.kids.filter(k=>k.resolved && (G.year-k.bornYear)>18
-     && k.outcome!=='wastrel' && (k.askCooldown||0)<=G.year);
-  for(const k of cands){
-    if(Math.random()<ASK_PROB){ openAsk(k); return; }
-  }
-}
-function anyModalOpen(){
-  return ['baby-modal','reunion-modal','ask-modal','lotto-modal','partner-modal','talent-modal']
-    .some(id=>!document.getElementById(id).hidden);
-}
-function openAsk(k){
-  k.askCooldown=G.year+ASK_COOLDOWN;
-  const venture = k.job==='founder';
-  const suggest = Math.max(venture?800000:300000, Math.round(Math.abs(netWorth())*(venture?0.06:0.03)));
-  const abil=k.finalAbil ?? k.abil;
-  const pSucc=Math.max(.25, Math.min(.75, .30+abil*0.02));  // 創業成功率隨能力提高
-  pendingAskCtx={kidId:k.id, venture, suggest, pSucc};
-  const tf=k.talentMastered?talentById[k.talentField]:null;
-  const who=`<b>${k.name}</b>${tf?`（${tf.career}）`:''}`;
-  document.getElementById('ask-body').innerHTML= venture
-    ? `<h3>📞 ${k.name} 想創業調頭寸</h3>
-       <div class="meta">${who} 說看準了商機想自己當老闆，回來跟你調一筆<b>創業資金</b>。<br>
-       成功的話會連本帶利孝敬你，<b class="down">但生意有風險，失敗這筆錢就打水漂了</b>。<br>
-       估計成功率約 <b>${Math.round(pSucc*100)}%</b>。想給多少？（給 0＝婉拒）</div>`
-    : `<h3>📞 ${k.name} 回來週轉</h3>
-       <div class="meta">${who} 遇上人生大事（買房／結婚／急用），想跟家裡<b>週轉一筆</b>。<br>
-       這是給孩子的一份心意，<b>不會有金錢回報</b>，但親情無價。想給多少？（給 0＝婉拒）</div>`;
-  const amt=document.getElementById('ask-amt');
-  amt.value=Math.min(suggest, Math.max(0,Math.floor(G.cash)));
-  document.getElementById('ask-steps').innerHTML=
-    [['一半',()=>Math.floor(suggest/2)],['建議額',()=>suggest],['加碼',()=>suggest*2]]
-    .map((s,i)=>`<button data-ask="${i}">${s[0]}</button>`).join('');
-  document.querySelectorAll('#ask-steps [data-ask]').forEach((b,i)=>b.onclick=()=>{
-    const v=[Math.floor(suggest/2),suggest,suggest*2][i];
-    amt.value=v; updateAskPreview();
-  });
-  document.getElementById('ask-give').textContent = venture?'投資他 🚀':'給這筆錢 ❤️';
-  updateAskPreview();
-  document.getElementById('ask-modal').hidden=false;
-  amt.focus(); amt.select();
-}
-function askAmt(){ let a=parseInt(document.getElementById('ask-amt').value)||0; return Math.max(0,Math.min(a,Math.floor(Math.max(0,G.cash)))); }
-function updateAskPreview(){
-  if(!pendingAskCtx) return;
-  const a=askAmt();
-  const box=document.getElementById('ask-preview');
-  if(pendingAskCtx.venture){
-    box.innerHTML=
-      `<div class="row"><span>給出資金</span><span class="down">-${FMT(a)}</span></div>
-       <div class="row"><span>成功率</span><span>${Math.round(pendingAskCtx.pSucc*100)}%</span></div>
-       <div class="row"><span>成功回報</span><span class="up">約 ${FMT(Math.round(a*1.8))}～${FMT(a*3)}</span></div>
-       <div class="row total"><span>失敗</span><span class="down">血本無歸</span></div>`;
-  }else{
-    box.innerHTML=
-      `<div class="row"><span>給出心意</span><span class="down">-${FMT(a)}</span></div>
-       <div class="row"><span>回報</span><span class="sec">無（親情加溫）</span></div>`;
-  }
-}
-function confirmAsk(give){
-  const ctx=pendingAskCtx;
-  document.getElementById('ask-modal').hidden=true; pendingAskCtx=null;
-  if(!ctx){ render(); return; }
-  const k=G.kids.find(x=>x.id===ctx.kidId);
-  const a=give?askAmt():0;
-  if(!k){ render(); return; }
-  if(a<=0){
-    pushLog("📞「"+k.name+"」開口要錢，你婉拒了。");
-  }else{
-    G.cash-=a;
-    if(ctx.venture){
-      if(Math.random()<ctx.pSucc){
-        const back=Math.round(a*(1.8+Math.random()*1.2));
-        G.cash+=back; G.flags.angelWin=true;
-        pushLog("🚀「"+k.name+"」創業成功！投入 "+FMT(a)+" 連本帶利回收 "+FMT(back)+"。");
-        toast("🚀 "+k.name+" 創業成功，回本 "+FMTC(back));
+    let trade = null;
+    function maxBuyable(id){ const p=priceOf(id,G.year); return p? Math.floor(G.cash/(p*(1+FEE_RATE))):0; }
+    function openTrade(id, side){
+      const p=priceOf(id,G.year); if(!p) return;
+      trade={id, side};
+      document.getElementById("m-title").textContent=(side==="buy"?"買進 ":"賣出 ")+stockById[id].fictionName;
+      const heldNow=G.holdings[id];
+      const avgNow = heldNow>0 ? G.costBasis[id]/heldNow : null;
+      document.getElementById("m-meta").innerHTML=
+        `現價 <b>$${fmtPx(p)}</b> ｜ 現金 ${FMT(G.cash)}<br>持有 ${heldNow.toLocaleString()} 股`
+        + (avgNow!=null?` ｜ 均價 <b>$${fmtPx(avgNow)}</b>（含費）`:'');
+      const q=document.getElementById("m-qty");
+      const def = side==="buy" ? Math.min(1000, maxBuyable(id)) : Math.min(1000, G.holdings[id]);
+      q.value = def>0?def:0;
+      const conf=document.getElementById("m-confirm");
+      conf.className = side==="buy"?"buy":"sell";
+      conf.textContent = side==="buy"?"確認買進":"確認賣出";
+      updatePreview();
+      document.getElementById("trade-modal").hidden=false;
+      q.focus(); q.select();
+    }
+    function closeTrade(){ document.getElementById("trade-modal").hidden=true; trade=null; }
+    function currentQty(){ let q=parseInt(document.getElementById("m-qty").value)||0; if(q<0)q=0; return q; }
+    function updatePreview(){
+      if(!trade) return;
+      const p=priceOf(trade.id,G.year);
+      let q=currentQty();
+      const cap = trade.side==="buy"? maxBuyable(trade.id) : G.holdings[trade.id];
+      const over = q>cap;
+      if(over) q=cap;
+      const gross=p*q;
+      const fee=Math.round(gross*FEE_RATE);
+      const box=document.getElementById("m-preview");
+      if(trade.side==="buy"){
+        const total=Math.round(gross)+fee;
+        box.innerHTML=
+          `<div class="row"><span>成交金額</span><span>${FMT(gross)}</span></div>
+           <div class="row"><span>手續費 0.1425%</span><span>${FMT(fee)}</span></div>
+           <div class="row total"><span>合計支出</span><span>${FMT(total)}</span></div>
+           <div class="row"><span>交易後現金</span><span>${FMT(G.cash-total)}</span></div>
+           ${over?'<div class="row warn"><span>⚠ 現金上限</span><span>最多 '+cap.toLocaleString()+' 股</span></div>':''}`;
       }else{
-        pushLog("💸「"+k.name+"」創業失敗，"+FMT(a)+" 打了水漂。");
-        toast("💸 "+k.name+" 創業失敗，錢沒了");
+        const tax=Math.round(gross*TAX_RATE);
+        const net=Math.round(gross)-fee-tax;
+        box.innerHTML=
+          `<div class="row"><span>成交金額</span><span>${FMT(gross)}</span></div>
+           <div class="row"><span>手續費 0.1425%</span><span>-${FMT(fee)}</span></div>
+           <div class="row"><span>證交稅 0.3%</span><span>-${FMT(tax)}</span></div>
+           <div class="row total"><span>實得現金</span><span>${FMT(net)}</span></div>
+           ${over?'<div class="row warn"><span>⚠ 持股上限</span><span>最多 '+cap.toLocaleString()+' 股</span></div>':''}`;
       }
-    }else{
-      G.flags.familyWarm=(G.flags.familyWarm||0)+1;
-      pushLog("❤️ 資助「"+k.name+"」"+FMT(a)+"，一家和樂。");
-      toast("❤️ 資助 "+k.name);
     }
-  }
-  checkAchievements(); render();
-}
-
-// ================= 伴侶：交往與離婚 =================
-let matchGender='girl';
-function openMatch(gender){
-  matchGender=gender;
-  const pool=[1,2,3,4,5,6,7];
-  // 洗牌抽 3 位
-  for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
-  const picks=pool.slice(0,3).map(n=>({
-    gender, n, name:pnames[gender][n-1], vibe:VIBES[Math.floor(Math.random()*VIBES.length)],
-    pers:PERSONALITIES[pickWeighted(PERS_WEIGHT)].id   // 真實個性（隱藏）
-  }));
-  matchCandidates=picks; matchSel=null;
-  document.getElementById('partner-picks').innerHTML=picks.map((p,i)=>
-    `<div class="pcard" data-i="${i}" onclick="selectMatch(${i})">
-       <img src="${partnerImg(gender,p.n)}" alt="${p.name}">
-       <div class="pn">${p.name}</div><div class="pd">${p.vibe}</div>
-     </div>`).join("");
-  document.getElementById('partner-confirm').disabled=true;
-  document.getElementById('partner-modal').hidden=false;
-}
-let matchCandidates=[], matchSel=null;
-function selectMatch(i){
-  matchSel=i;
-  document.querySelectorAll('#partner-picks .pcard').forEach((c,idx)=>c.classList.toggle('sel',idx===i));
-  document.getElementById('partner-confirm').disabled=false;
-}
-function confirmMatch(){
-  if(matchSel==null) return;
-  const c=matchCandidates[matchSel];
-  G.partner={ gender:c.gender, n:c.n, name:c.name, pers:c.pers };
-  const pd=PERSONALITIES.find(p=>p.id===c.pers);
-  pushLog("💍 與「"+c.name+"」結婚了。婚後才發現對方是「"+pd.name+"」——"+pd.desc+"。");
-  toast("💍 與 "+c.name+" 結婚");
-  document.getElementById('partner-modal').hidden=true;
-  checkAchievements(); render();
-}
-function divorce(){
-  if(!G.partner) return;
-  const loss=Math.max(0, Math.round(Math.abs(netWorth())*0.2));
-  G.cash-=loss;
-  pushLog("💔 與「"+G.partner.name+"」離婚，分產損失 "+FMT(loss)+"（淨值 -20%）。");
-  toast("💔 離婚，損失 "+FMT(loss));
-  G.partner=null; G.successor=null;
-  render();
-}
-
-// ================= 樂透 =================
-function checkLottoHint(){
-  // 每 10 年（第 5,15,25,35,45 年）記憶想起某年明牌
-  if(G.year%10===5){
-    G.lotto.hintYear=G.year+1+Math.floor(Math.random()*3);
-    pushLog("🔮 恍惚間想起：第 "+G.lotto.hintYear+" 年那期樂透，好像會開出大獎……");
-  }
-}
-function buyLotto(){
-  // 每年僅能買一次：杜絕「明牌年不推進、重複買到無限中獎」的漏洞
-  if(G.lotto.lastPlayYear===G.year){ toast("今年這期已經開過了，明年再來"); return; }
-  const nEl=document.getElementById('lotto-n');
-  let n=Math.max(1, Math.min(1000, parseInt(nEl.value)||1));
-  const cost=n*LOTTO_COST;
-  if(G.cash<cost){ toast("現金不足（需 "+FMT(cost)+"）"); return; }
-  G.cash-=cost; G.lotto.spent+=cost; G.lotto.lastPlayYear=G.year;
-  const boosted = G.year===G.lotto.hintYear;
-  if(boosted) G.lotto.hintYear=0;   // 明牌年一次用完，之後恢復正常機率
-  let small=0, jackpots=0;
-  for(let i=0;i<n;i++){ const r=drawTicket(boosted); if(r==='JACK') jackpots++; else small+=r; }
-  jackpots=Math.min(jackpots,1);    // 同一期頭獎只中一次，避免一次買千注爆領千注頭獎
-  let jackAmt=0, tax=0;
-  if(jackpots>0){
-    const base=50_000_000+Math.floor(Math.random()*100_000_000);
-    jackAmt=base*jackpots;
-    tax=Math.round(jackAmt*0.2);
-    G.lotto.jackpotHit=true;
-  }
-  const gross=small+jackAmt, net=gross-tax;
-  G.cash+=net; G.lotto.won+=net;
-  const nums=Array.from({length:6},()=>1+Math.floor(Math.random()*38));
-  document.getElementById('lotto-result').innerHTML=
-    `<h3 class="${jackpots>0?'gold':''}">${jackpots>0?'🎊 頭獎！！':gross>cost?'🎉 有中！':gross>0?'回收一點':'銃龜'}</h3>
-     <div class="lotto-box">${nums.map(x=>`<span class="lotto-num">${x}</span>`).join("")}</div>
-     <div class="preview" style="margin-top:12px">
-       <div class="row"><span>投注 ${n} 注</span><span class="down">-${FMT(cost)}</span></div>
-       ${jackpots>0?`<div class="row"><span>頭獎 ×${jackpots}</span><span class="gold">+${FMT(jackAmt)}</span></div>
-       <div class="row"><span>獎金扣繳 20%</span><span class="down">-${FMT(tax)}</span></div>`:''}
-       ${small>0?`<div class="row"><span>其他獎項</span><span class="up">+${FMT(small)}</span></div>`:''}
-       <div class="row total"><span>本次淨${net-cost>=0?'賺':'賠'}</span><span class="${net-cost>=0?'up':'down'}">${net-cost>=0?'+':''}${FMT(net-cost)}</span></div>
-     </div>`;
-  document.getElementById('lotto-modal').hidden=false;
-  checkAchievements();
-}
-
-// ================= 同學會 =================
-function maybeReunion(){
-  const r=reunionOfYear(G.year);
-  if(!r || G.reunionDone[r.year]) return;
-  document.getElementById('reunion-body').innerHTML=
-    `<h3>🎓 ${r.age} 歲同學會</h3>
-     <div class="meta">畢業多年，老同學相約聚聚，順便比比誰混得好（比的是<b>成就點數</b>）。<br>
-       你目前 <b class="gold">${achPtsTotal()} 點</b>。這場的獎金池上看 <b class="gold">${FMT(r.pool)}</b>。</div>
-     <div class="preview"><div class="row"><span>赴約要包個場面紅包</span><span class="down">-${FMT(reunionFee())}</span></div>
-       <div class="row"><span>不去</span><span>省下紅包，但放棄獎金</span></div></div>
-     <div class="actions">
-       <button class="ghost" onclick="skipReunion()">這次不去</button>
-       <button class="buy" onclick="goReunion()">赴約較量 🍻</button>
-     </div>`;
-  document.getElementById('reunion-modal').hidden=false;
-}
-function reunionFee(){ return Math.min(500000, Math.max(20000, Math.round(Math.abs(netWorth())*0.005))); }
-function skipReunion(){
-  const r=reunionOfYear(G.year); G.reunionDone[r.year]=true;
-  pushLog("🎓 "+r.age+" 歲同學會——你沒去，錯過了較量。");
-  document.getElementById('reunion-modal').hidden=true; render();
-}
-function goReunion(){
-  const r=reunionOfYear(G.year); G.reunionDone[r.year]=true;
-  const fee=reunionFee(); G.cash-=fee;
-  const me=achPtsTotal();
-  // 5 位同學，分數在 npcMax 上下隨機
-  const npc=Array.from({length:5},()=>Math.round(r.npcMax*(0.4+Math.random()*0.9)));
-  const board=[{name:'你（本人）',score:me,me:true}, ...npc.map((s,i)=>({name:'老同學'+(i+1),score:s,me:false}))];
-  board.sort((a,b)=>b.score-a.score);
-  const rank=board.findIndex(x=>x.me);
-  const prize=Math.round(r.pool*REUNION_SHARE[rank]);
-  G.cash+=prize;
-  if(rank===0) G.flags.reunionChamp=true;
-  pushLog("🎓 "+r.age+" 歲同學會：第 "+(rank+1)+" 名，紅包 -"+FMT(fee)+"，分得獎金 +"+FMT(prize)+"。");
-  document.getElementById('reunion-body').innerHTML=
-    `<h3>🎓 ${r.age} 歲同學會 · 結果</h3>
-     <div class="meta">你排第 <b class="gold">${rank+1}</b> 名，分得獎金 <b class="gold">${FMT(prize)}</b>${rank===0?'（🏆 冠軍！）':''}</div>
-     <div style="margin:10px 0">${board.map((x,i)=>
-       `<div class="reunion-rank ${x.me?'me':''}"><span>${i+1}. ${x.name}</span><span>${x.score} 點</span></div>`).join("")}</div>
-     <div class="actions"><button style="flex:1;padding:11px" onclick="closeReunion()">散會</button></div>`;
-  checkAchievements();
-}
-function closeReunion(){ document.getElementById('reunion-modal').hidden=true; render(); }
-
-// ================= 人生分頁 / 成就面板 =================
-function renderLife(){
-  // 伴侶
-  const pb=document.getElementById('partner-box');
-  if(!G.partner){
-    pb.innerHTML=
-      (G.illness?`<div class="hint" style="border-left-color:var(--down)"><b class="warn">🩸 重病纏身</b>：估計還剩 <b>${G.illness.yearsLeft}</b> 年，每年須付高額醫藥費。</div>`:'')
-      +`<div class="meta" style="margin-bottom:10px">單身中。找個對象結婚，另一半的個性會帶來不同財運，還能生養孩子。</div>
-      <div style="display:flex;gap:8px">
-        <button class="buy" style="flex:1;padding:10px" onclick="openMatch('girl')">找對象 👩</button>
-        <button class="buy" style="flex:1;padding:10px" onclick="openMatch('boy')">找對象 👨</button>
-      </div>`;
-  }else{
-    const pd=PERSONALITIES.find(p=>p.id===G.partner.pers);
-    const luckTxt = pd.luck===2?'<span class="up">財運亨通 ★★</span>':pd.luck===1?'<span class="up">帶點財運 ★</span>':
-                    pd.luck===0?'普通（不帶財不帶衰）':'<span class="down">帶衰 ▼</span>';
-    pb.innerHTML=`<div class="lifecard">
-        <img src="${partnerImg(G.partner.gender,G.partner.n)}" alt="${G.partner.name}">
-        <div class="info">
-          <div class="nm">${G.partner.name}　<span class="badge">${pd.name}</span></div>
-          <div class="ln">個性財運：${luckTxt}</div>
-          <div class="ln">${pd.desc}</div>
-          <div class="ln">每年家庭開銷 ${FMT(FAMILY_COST)}（不含養育）</div>
-        </div></div>
-      ${G.illness?`<div class="hint" style="border-left-color:var(--down)"><b class="warn">🩸 重病纏身</b>：估計還剩 <b>${G.illness.yearsLeft}</b> 年，每年須付高額醫藥費。命已成，離婚也回不了天。</div>`:''}
-      <button class="sell" style="width:100%;padding:9px" onclick="if(confirm('確定離婚？將損失淨值 20%'))divorce()">💔 離婚（損失淨值 20%）</button>`;
-  }
-  // 孩子
-  const kb=document.getElementById('kids-box');
-  if(!G.partner){ kb.innerHTML=`<div class="meta">結婚後才能生養孩子。</div>`; }
-  else if(!G.kids.length){ kb.innerHTML=`<div class="meta">還沒有孩子。婚後每年有機會迎接新生命（含機率性雙胞胎）。</div>`; }
-  else{
-    kb.innerHTML=G.kids.map(k=>{
-      const age=G.year-k.bornYear;
-      const tf=k.talentField?talentById[k.talentField]:null;
-      const talentTag = k.talentMastered
-        ? `<span class="kbadge" style="border-color:var(--gold);color:var(--gold)">${tf.ico}${tf.name}✓</span>`
-        : (k.talentEnrolled&&tf) ? `<span class="kbadge">${tf.ico}${tf.name}修習中</span>` : '';
-      let status, act='';
-      if(age<18){
-        status=`成長中 ${age}/18`;
-        act = k.talentEnrolled
-          ? `<button onclick="openTalent(${k.id})">換才藝</button><button class="ghost" onclick="quitTalent(${k.id})">停課</button>`
-          : `<button class="buy" onclick="openTalent(${k.id})">🎒 才藝班</button>`;
+    function confirmTrade(){
+      if(!trade) return;
+      const {id,side}=trade;
+      const p=priceOf(id,G.year);
+      let q=currentQty();
+      if(side==="buy"){
+        q=Math.min(q, maxBuyable(id));
+        if(q<=0){ closeTrade(); return; }
+        const total=Math.round(p*q)+Math.round(p*q*FEE_RATE);
+        G.cash-=total; G.holdings[id]+=q; G.costBasis[id]+=total;
+        pushLog("買進 "+stockById[id].fictionName+" "+q.toLocaleString()+" 股 @"+p+"（含費 "+FMT(total)+"）");
+      }else{
+        q=Math.min(q, G.holdings[id]);
+        if(q<=0){ closeTrade(); return; }
+        const gross=Math.round(p*q);
+        const net=gross-Math.round(p*q*FEE_RATE)-Math.round(p*q*TAX_RATE);
+        const before=G.holdings[id];
+        G.cash+=net; G.holdings[id]-=q;
+        G.costBasis[id] = G.holdings[id]>0 ? G.costBasis[id]*(G.holdings[id]/before) : 0;
+        pushLog("賣出 "+stockById[id].fictionName+" "+q.toLocaleString()+" 股 @"+p+"（實得 "+FMT(net)+"）");
       }
-      else if(k.outcome==='earner'){
-        const role = k.job==='founder'?'<span class="up">創業家 🚀</span>':'<span class="up">會賺錢 🎓</span>';
-        status=`${role}${tf&&k.talentMastered?'·'+tf.career:''}${k.successor?' 👑接班人':''}`;
-        if(!k.successor && !G.successor) act=`<button onclick="appointSuccessor(${k.id})">指定接班人</button>`;
+      closeTrade(); render();
+    }
+
+    let ptrade=null;
+    function openBuyProp(typeId){
+      const t=propTypeById[typeId];
+      ptrade={kind:"buy", typeId, fin:"loan"};
+      document.getElementById("p-title").textContent="買進 "+t.name+"（"+t.size+" 坪）";
+      document.getElementById("p-meta").innerHTML=`每坪 ${FMT(pingPrice(G.year))} ｜ 現金 ${FMT(G.cash)}`;
+      document.getElementById("p-fin").hidden=false;
+      document.querySelectorAll("#p-fin [data-fin]").forEach(b=>b.classList.toggle("active", b.dataset.fin==="loan"));
+      renderBuyPreview();
+      document.getElementById("prop-modal").hidden=false;
+    }
+    function renderBuyPreview(){
+      if(!ptrade || ptrade.kind!=="buy") return;
+      const t=propTypeById[ptrade.typeId], price=propPriceAt(ptrade.typeId,G.year);
+      const cost=Math.round(price*BUY_COST), rent=Math.round(price*t.rent);
+      let html, need;
+      if(ptrade.fin==="loan"){
+        const down=Math.round(price*(1-LTV)), loan=price-down, pay=annuity(loan);
+        need=down+cost;
+        html=
+          `<div class="row"><span>房屋總價</span><span>${FMT(price)}</span></div>
+           <div class="row"><span>頭期款 20%</span><span>${FMT(down)}</span></div>
+           <div class="row"><span>銀行貸款 80%</span><span>${FMT(loan)}</span></div>
+           <div class="row"><span>契稅代書 ${(BUY_COST*100).toFixed(0)}%</span><span>${FMT(cost)}</span></div>
+           <div class="row total"><span>需付現金</span><span>${FMT(need)}</span></div>
+           <div class="row"><span>預估年租金</span><span class="up">+${FMT(rent)}</span></div>
+           <div class="row"><span>年付房貸（本利攤 ${LOAN_YEARS} 年）</span><span class="down">-${FMT(pay)}</span></div>
+           <div class="row"><span>年淨現金流</span><span class="${rent-pay>=0?'up':'down'}">${rent-pay>=0?'+':''}${FMT(rent-pay)}</span></div>`;
+      }else{
+        need=price+cost;
+        html=
+          `<div class="row"><span>房屋總價</span><span>${FMT(price)}</span></div>
+           <div class="row"><span>契稅代書 ${(BUY_COST*100).toFixed(0)}%</span><span>${FMT(cost)}</span></div>
+           <div class="row total"><span>需付現金（無貸款）</span><span>${FMT(need)}</span></div>
+           <div class="row"><span>預估年租金（無房貸支出）</span><span class="up">+${FMT(rent)}</span></div>`;
       }
-      else if(k.outcome==='wastrel'){ status=k.redeemed?`<span class="up">已浪子回頭</span>`:`<span class="down">敗家子（每年吸血）</span>`;
-        if(!k.redeemed) act=`<button class="sell" onclick="redeemKid(${k.id})">家產補救 ${FMTC(REDEEM_COST)}</button>`; }
-      else status=`平凡自立`;
-      return `<div class="kidrow"><span><b>${k.name}</b> <span class="kbadge">${k.upbring==='rich'?'富養':'窮養'}</span>${talentTag}</span>
-        <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${status}${act}</span></div>`;
-    }).join("");
-  }
-  // 樂透
-  const lb=document.getElementById('lotto-box');
-  const hint = (G.lotto.hintYear && G.lotto.hintYear>=G.year)
-    ? `<div class="hint">🔮 記憶提示：第 <b>${G.lotto.hintYear}</b> 年那期<b>大獎機會高</b>，那年務必進場。${G.year===G.lotto.hintYear?'<span class="up">（就是今年！）</span>':''}</div>`
-    : `<div class="meta" style="margin-bottom:8px">每注 ${FMT(LOTTO_COST)}，長期期望是負的——但每 10 年記憶會想起一次<b>明牌年</b>。</div>`;
-  const played = G.lotto.lastPlayYear===G.year;
-  lb.innerHTML=hint+
-    `<div class="qtyrow"><input type="number" class="qtybig" id="lotto-n" min="1" max="1000" value="10" inputmode="numeric" style="font-size:16px" ${played?'disabled':''}>
-       <span class="sec">注</span></div>
-     <button class="buy" style="width:100%;padding:11px" onclick="buyLotto()" ${played?'disabled style=opacity:.4':''}>${played?'✅ 今年這期已開獎':'🎰 買樂透（開獎，每年一次）'}</button>
-     <div class="meta" style="margin-top:8px">累計投注 ${FMT(G.lotto.spent)}　回收 ${FMT(G.lotto.won)}　淨${G.lotto.won-G.lotto.spent>=0?'賺':'賠'} ${FMT(G.lotto.won-G.lotto.spent)}</div>`;
-  // 分頁提示紅點：可結婚 / 明牌年 / 有敗家子可補救 / 有可指定接班人
-  const wastrel=G.kids.some(k=>k.outcome==='wastrel'&&!k.redeemed);
-  const heirable=G.kids.some(k=>k.outcome==='earner')&&!G.successor;
-  const dot = (!G.partner) || (G.year===G.lotto.hintYear) || wastrel || heirable;
-  document.getElementById('life-dot').hidden=!dot;
-}
-function renderAch(){
-  document.getElementById('ach-count').textContent=Object.keys(G.ach).length;
-  document.getElementById('ach-pts-title').textContent="· "+achPtsTotal()+" 點";
-  document.getElementById('ach-list').innerHTML=ACHIEVEMENTS.map(a=>{
-    const got=G.ach[a.id];
-    return `<div class="achrow ${got?'':'locked'}"><div class="ico">${got?a.ico:'🔒'}</div>
-      <div class="t"><div class="n">${a.name}</div><div class="d">${a.desc}</div></div>
-      <div class="p">+${a.pts}</div></div>`;
-  }).join("");
-}
-
-// ---- 推進回合 ----
-function nextYear(){
-  if(G.year>=DATA.meta.gameYears){ endGame(); return; }
-  G.netHist.push({year:G.year, net:netWorth()});
-  G.year++;
-  applyDividends();
-  applyPropCashflow();
-  applyBizYear();
-  applyFamily();
-  if(applyIllness()){ return; }   // 病逝：遊戲提前結束
-  checkLottoHint();
-  checkAchievements();
-  render();
-  tryBirth();       // 可能跳出新生兒視窗
-  maybeReunion();   // 逢 10 年跳出同學會
-  maybeKidAsk();    // 成年子女可能回來要錢
-}
-// ETF 年配息
-function applyDividends(){
-  let sum=0;
-  for(const s of DATA.stocks){
-    if(!s.divYield) continue;
-    const p=priceOf(s.id,G.year), h=G.holdings[s.id];
-    if(p && h>0) sum+=Math.round(p*h*s.divYield);
-  }
-  if(sum>0){ G.cash+=sum; pushLog("ETF 配息入帳 +"+FMT(sum)); }
-}
-// 每年結算房產：收租金、繳房貸年付金（利息+本金，貸款餘額遞減）
-function applyPropCashflow(){
-  if(!G.props.length) return;
-  let rentSum=0, paySum=0;
-  for(const p of G.props){
-    const t=propTypeById[p.typeId];
-    rentSum += Math.round(propValue(p)*t.rent);
-    if(p.loan>0){
-      const interest=Math.round(p.loan*MORTG_RATE);
-      const pay=Math.min(p.payment||interest, p.loan+interest);
-      p.loan=Math.max(0, p.loan-(pay-interest));   // 攤掉本金
-      paySum+=pay;
+      const short=need>G.cash;
+      document.getElementById("p-preview").innerHTML = html +
+        (short?'<div class="row warn"><span>⚠ 現金不足</span><span>差 '+FMT(need-G.cash)+'</span></div>':'');
+      const c=document.getElementById("p-confirm");
+      c.className="buy"; c.textContent="確認買進"; c.disabled=short; c.style.opacity=short?.4:1;
     }
-  }
-  const net=rentSum-paySum;
-  G.cash += net;
-  pushLog("房產結算：收租 "+FMT(rentSum)+"，繳貸 "+FMT(paySum)+"（含本金），淨"+
-    (net>=0?"+":"")+FMT(net)+(G.cash<0?"（⚠ 現金透支）":""));
-}
-function endGame(cause){
-  checkAchievements();
-  G.netHist.push({year:G.year, net:netWorth()});
-  const net=netWorth(), mult=net/START_CASH;
-  const died = cause==='illness';
-  // 接班人＝家業傳承，評價加成 10%
-  const evalMult = mult*(G.successor?1.1:1);
-  let rank = evalMult>50?"S · 財富之神":evalMult>20?"A · 一代巨富":evalMult>8?"B · 成功富豪":evalMult>3?"C · 小康人生":evalMult>1?"D · 勉強打平":"F · 又窮死一次";
-  const earners=G.kids.filter(k=>k.outcome==='earner').length;
-  const founders=G.kids.filter(k=>k.job==='founder').length;
-  const wastrels=G.kids.filter(k=>k.outcome==='wastrel'&&!k.redeemed).length;
-  const famLine = G.partner
-    ? `伴侶 ${G.partner.name}（${PERSONALITIES.find(p=>p.id===G.partner.pers).name}）｜子女 ${G.kids.length} 人`
-      + (earners?`，${earners} 位有出息`:'') + (founders?`（含 ${founders} 位創業家）`:'') + (wastrels?`，${wastrels} 位敗家`:'') + (G.successor?'｜👑 後繼有人':'')
-    : '孤身一人走完一生';
-  const title = died
-    ? `🕯️ 天命有時而盡 · 享年 ${ageOf(G.year)} 歲`
-    : `50 年落幕（${DATA.meta.startRealYear}–${DATA.meta.endRealYear}）· 享年 ${ageOf(G.year)} 歲`;
-  document.getElementById("app").innerHTML=
-    `<div class="end card"><h1>${title}</h1>
-     ${died?`<div class="sub warn">你在第 ${G.year} 年因病早逝，未能走完 50 年——身後留下</div>`:''}
-     <div class="sub">起始 ${FMT(START_CASH)} → 最終資產</div>
-     <div class="big">${FMT(net)}</div>
-     <div>成長 <b class="${mult>=1?'up':'down'}">${mult.toFixed(1)}x</b> ｜ 評價 <b class="gold">${rank}</b>${G.successor?' <span class="badge">傳承 +10%</span>':''}</div>
-     <div class="sub" style="margin-top:10px">🏆 成就 ${Object.keys(G.ach).length}/${ACHIEVEMENTS.length}（${achPtsTotal()} 點）</div>
-     <div class="sub">👨‍👩‍👧 ${famLine}</div>
-     <div class="sub">🎰 樂透累計淨${G.lotto.won-G.lotto.spent>=0?'賺':'賠'} ${FMT(G.lotto.won-G.lotto.spent)}</div>
-     <button class="next" style="max-width:220px;margin:20px auto 0" onclick="newGame()">再重生一次</button>
-     </div>`;
-}
-
-// ---- 繪圖 ----
-function drawChart(){
-  const c=document.getElementById("chart"); if(!c) return;
-  const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=120;
-  c.width=W*dpr; c.height=H*dpr; const ctx=c.getContext("2d"); ctx.scale(dpr,dpr);
-  ctx.clearRect(0,0,W,H);
-  const pts=G.netHist.concat([{year:G.year,net:netWorth()}]);
-  if(pts.length<2){return;}
-  const vals=pts.map(p=>p.net), max=Math.max(...vals), min=Math.min(...vals,0);
-  const x=i=>10+i*(W-20)/(pts.length-1), y=v=>H-8-(v-min)/(max-min||1)*(H-16);
-  ctx.beginPath();
-  pts.forEach((p,i)=>{ const X=x(i),Y=y(p.net); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
-  ctx.strokeStyle="#f5c451"; ctx.lineWidth=2; ctx.stroke();
-  ctx.lineTo(x(pts.length-1),H-8); ctx.lineTo(x(0),H-8); ctx.closePath();
-  ctx.fillStyle="rgba(245,196,81,.12)"; ctx.fill();
-}
-
-// ---- 房地產渲染 ----
-function renderProps(){
-  document.getElementById("re-head").textContent =
-    "高雄房地產 · 每坪 "+FMT(pingPrice(G.year))+" · 可全額現金或貸款八成";
-  const body=document.getElementById("prop-body"); body.innerHTML="";
-  for(const t of PROP_TYPES){
-    const price=propPriceAt(t.id,G.year), down=Math.round(price*(1-LTV))+Math.round(price*BUY_COST);
-    const rent=Math.round(price*t.rent), afford=down<=G.cash;
-    body.insertAdjacentHTML("beforeend",
-      `<tr>
-        <td><span class="name">${t.name}</span> <span class="sec">${t.size}坪</span><br><span class="sec">${t.sector}</span></td>
-        <td title="${FMT(price)}">${FMTC(price)}</td>
-        <td class="${afford?'':'down'}" title="${FMT(down)}">${FMTC(down)}</td>
-        <td class="up">${FMTC(rent)}</td>
-        <td><button class="buy" onclick="openBuyProp('${t.id}')" ${afford?'':'disabled style=opacity:.35'}>買</button></td>
-      </tr>`);
-  }
-  const wrap=document.getElementById("owned-wrap");
-  if(!G.props.length){ wrap.innerHTML=""; return; }
-  let rows="";
-  for(const p of G.props){
-    const t=propTypeById[p.typeId], val=propValue(p), eq=val-p.loan;
-    const gain=val-Math.round(val*SELL_COST)-p.loan - p.cashIn;
-    rows+=`<tr>
-      <td><span class="name">${t.name}</span> <span class="sec">${t.size}坪</span><br><span class="sec">第${p.buyYear}年購・${FMTC(p.buyPrice)}</span></td>
-      <td title="${FMT(val)}">${FMTC(val)}</td>
-      <td class="sec" title="${FMT(p.loan)}">${FMTC(p.loan)}</td>
-      <td class="${gain>=0?'up':'down'}" title="${FMT(gain)}">${gain>=0?'+':''}${FMTC(gain)}</td>
-      <td><button class="sell" onclick="openSellProp(${p.pid})">賣</button></td>
-    </tr>`;
-  }
-  wrap.innerHTML=
-    `<div class="sec" style="margin-bottom:4px">我的房產（現值 / 貸款餘額 / 若現在賣的損益）</div>
-     <table><thead><tr><th>物件</th><th>現值</th><th>貸款</th><th>損益</th><th>操作</th></tr></thead>
-     <tbody>${rows}</tbody></table>`;
-}
-
-// ---- 創業渲染 ----
-function renderBiz(){
-  const box=document.getElementById("biz-box");
-  const scn=scnOfYear(G.year);
-  // 有新風口可投入時，tab 上亮金點提醒
-  document.getElementById("biz-dot").hidden = !(scn && !G.bizDone[scn.start] && !G.biz);
-  if(G.biz){
-    const s=SCENARIOS.find(x=>x.start===G.biz.scnStart);
-    const pnl=G.biz.value-G.biz.invested;
-    const left=s.start+4-G.year+1;
-    box.innerHTML=
-      `<div class="hint" style="border-left-color:var(--accent)">
-        經營中：<b>${s.name}</b>（${s.biz}）｜ 投入 ${FMT(G.biz.invested)} → 現值 <b>${FMT(G.biz.value)}</b>
-        <span class="${pnl>=0?'up':'down'}">（${pnl>=0?'+':''}${FMT(pnl)}）</span><br>
-        <span class="sec">${left>0? '風口還剩 '+left+' 年，結束自動變現':'即將落幕'}</span>
-      </div>
-      ${(scn && scn.start===s.start && G.biz.invested<s.cap)?
-        `<button class="buy" onclick="openBiz(true)" ${G.cash<10000?'disabled style=opacity:.35':''}>加碼展店（上限剩 ${FMT(s.cap-G.biz.invested)}）</button> `:""}
-      <button class="sell" onclick="exitBizEarly()">提前頂讓（現值 ×${(1-EXIT_HAIRCUT).toFixed(2)}）</button>`;
-    return;
-  }
-  if(scn && !G.bizDone[scn.start]){
-    const left=scn.start+4-G.year+1;
-    box.innerHTML=
-      `<div class="hint" style="border-left-color:var(--accent)">
-        <b>${scn.name}</b> · ${scn.biz}<br><span class="sec">${scn.desc}</span><br>
-        <span class="sec">投入上限 ${FMT(scn.cap)} ｜ 這波風口還剩 ${left} 年</span>
-      </div>
-      <button class="buy" onclick="openBiz()" ${G.cash<10000?'disabled style=opacity:.35':''}>投入創業</button>`;
-  }else{
-    box.innerHTML='<div class="sec">這幾年沒什麼像樣的風口……等下一個時代吧。</div>';
-  }
-}
-
-// ---- 主渲染 ----
-function render(){
-  document.getElementById("s-year").innerHTML =
-    "重生第 "+G.year+" 年 <small>"+ageOf(G.year)+" 歲 · 西元 "+realYearOf(G.year)+"</small>";
-  const cashEl=document.getElementById("s-cash");
-  cashEl.textContent = FMTC(G.cash);
-  cashEl.title = FMT(G.cash);
-  cashEl.className = "v"+(G.cash<0?" down":"");
-  const svEl=document.getElementById("s-stockval");
-  svEl.textContent = FMTC(stockValue()); svEl.title = FMT(stockValue());
-  const pe=propEquity(), pl=totalLoan();
-  document.getElementById("s-propval").innerHTML =
-    FMTC(pe) + (pl>0? ' <small>貸'+FMTC(pl)+'</small>' : '');
-  const net=netWorth();
-  const netEl=document.getElementById("s-net");
-  netEl.textContent = FMTC(net); netEl.title = FMT(net);
-  const prev = G.netHist.length? G.netHist[G.netHist.length-1].net : START_CASH;
-  const chg = net-prev, pct= prev? chg/prev*100:0;
-  const chgEl=document.getElementById("s-chg");
-  chgEl.textContent = (chg>=0?"+":"") + FMTC(chg) + " ("+pct.toFixed(1)+"%)";
-  chgEl.className = "v " + (chg>=0?"up":"down");
-
-  const body=document.getElementById("stock-body"); body.innerHTML="";
-  for(const s of DATA.stocks){
-    const p=priceOf(s.id,G.year), prevP=priceOf(s.id,G.year-1);
-    const held=G.holdings[s.id];
-    if(!p && held===0){
-      body.insertAdjacentHTML("beforeend",
-        `<tr style="opacity:.4"><td><span class="name">${s.fictionName}</span><br><span class="sec">${s.sector}·尚未上市</span></td>
-         <td>—</td><td>—</td><td>0</td><td>—</td><td>—</td></tr>`);
-      continue;
+    function openSellProp(pid){
+      const p=G.props.find(x=>x.pid===pid); if(!p) return;
+      const t=propTypeById[p.typeId], val=propValue(p);
+      const fee=Math.round(val*SELL_COST), net=val-fee-p.loan, gain=net-p.cashIn;
+      ptrade={kind:"sell", pid};
+      document.getElementById("p-fin").hidden=true;
+      document.getElementById("p-title").textContent="賣出 "+t.name+"（第"+p.buyYear+"年購入）";
+      document.getElementById("p-meta").innerHTML=`購入總價 ${FMT(p.buyPrice)} ｜ 現值 ${FMT(val)}`;
+      document.getElementById("p-preview").innerHTML=
+        `<div class="row"><span>目前市值</span><span>${FMT(val)}</span></div>
+         <div class="row"><span>仲介與稅 ${(SELL_COST*100).toFixed(0)}%</span><span>-${FMT(fee)}</span></div>
+         <div class="row"><span>清償貸款</span><span>-${FMT(p.loan)}</span></div>
+         <div class="row total"><span>實得現金</span><span>${FMT(net)}</span></div>
+         <div class="row"><span>這筆總損益</span><span class="${gain>=0?'up':'down'}">${gain>=0?'+':''}${FMT(gain)}</span></div>`;
+      const c=document.getElementById("p-confirm");
+      c.className="sell"; c.textContent="確認賣出"; c.disabled=false; c.style.opacity=1;
+      document.getElementById("prop-modal").hidden=false;
     }
-    const owned = held>0;
-    const avg = owned ? G.costBasis[s.id]/held : null;    // 平均成本（含手續費）
-    const avgTxt = avg!=null ? fmtPx(avg) : "—";
-    const avgCls = (avg!=null&&p) ? (p>=avg?"up":"down") : "sec";
-    const mv = p? p*held : 0;
-    const pnl = (avg!=null&&p) ? mv-G.costBasis[s.id] : null;  // 未實現損益
-    body.insertAdjacentHTML("beforeend",
-      `<tr${owned?' style="background:rgba(91,140,255,.08)"':''}>
-        <td><span class="name">${s.fictionName}</span>${owned?' <span class="badge" style="padding:0 6px">持有</span>':''}<br><span class="sec">${s.sector}</span></td>
-        <td>${p?fmtPx(p):"—"}</td>
-        <td class="${avgCls}">${avgTxt}</td>
-        <td>${owned?numC(held):"0"}</td>
-        <td>${owned&&p?FMTC(mv):"—"}${owned&&pnl!=null?`<br><span class="sec ${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${FMTC(pnl)}</span>`:''}</td>
-        <td style="white-space:nowrap">
-          ${p?`<button class="buy" onclick="openTrade('${s.id}','buy')">買</button>
-              <button class="sell" onclick="openTrade('${s.id}','sell')" ${held<=0?'disabled style=opacity:.35':''}>賣</button>`:"—"}
-        </td>
-      </tr>`);
+    function closeProp(){ document.getElementById("prop-modal").hidden=true; ptrade=null; }
+    function confirmProp(){
+      if(!ptrade) return;
+      if(ptrade.kind==="buy"){
+        const t=propTypeById[ptrade.typeId], price=propPriceAt(ptrade.typeId,G.year);
+        const cost=Math.round(price*BUY_COST);
+        const useLoan=ptrade.fin==="loan";
+        const down=useLoan? Math.round(price*(1-LTV)) : price;
+        const loan=price-down;
+        const need=down+cost;
+        if(need>G.cash){ closeProp(); return; }
+        G.cash-=need;
+        G.props.push({pid:++G.propSeq, typeId:ptrade.typeId, buyYear:G.year,
+          buyPrice:price, loan, payment:useLoan?annuity(loan):0, cashIn:need});
+        pushLog("買進 "+t.name+"（"+t.size+"坪，總價"+FMT(price)+"，"+
+          (useLoan?"自備"+FMT(need)+"，貸款"+FMT(loan):"全額現金 "+FMT(need))+"）");
+      }else{
+        const i=G.props.findIndex(x=>x.pid===ptrade.pid);
+        if(i<0){ closeProp(); return; }
+        const p=G.props[i], t=propTypeById[p.typeId], val=propValue(p);
+        const net=val-Math.round(val*SELL_COST)-p.loan;
+        G.cash+=net; G.props.splice(i,1);
+        pushLog("賣出 "+t.name+"（現值"+FMT(val)+"，清貸後實得"+FMT(net)+"）");
+      }
+      closeProp(); render();
+    }
+
+    let bizModal=null;
+    function bizRoom(){
+      const scn=scnOfYear(G.year); if(!scn) return 0;
+      const used=(G.biz && G.biz.scnStart===scn.start)? G.biz.invested : 0;
+      return Math.max(0, scn.cap-used);
+    }
+    function openBiz(expand){
+      const scn=scnOfYear(G.year);
+      if(!scn) return;
+      if(expand){ if(!G.biz || G.biz.scnStart!==scn.start) return; }
+      else if(G.biz || G.bizDone[scn.start]) return;
+      bizModal=expand?"expand":"new";
+      const cap=Math.min(bizRoom(), G.cash);
+      document.getElementById("b-title").textContent=(expand?"展店加碼「":"投入「")+scn.name+"」· "+scn.biz;
+      document.getElementById("b-meta").innerHTML=
+        `現金 ${FMT(G.cash)} ｜ 上限剩餘 ${FMT(bizRoom())} ｜ ${expand?"展店費":"開辦費"} ${(SETUP_COST*100).toFixed(0)}%`;
+      document.getElementById("b-confirm").textContent=expand?"確認展店":"確認創業";
+      const q=document.getElementById("b-amt");
+      q.max=cap; q.value=Math.min(cap, Math.max(0,Math.floor(G.cash/2)));
+      updateBizPreview();
+      document.getElementById("biz-modal").hidden=false;
+      q.focus(); q.select();
+    }
+    function closeBizModal(){ document.getElementById("biz-modal").hidden=true; bizModal=null; }
+    function bizAmt(){ let a=parseInt(document.getElementById("b-amt").value)||0; return Math.max(0, Math.min(a, bizRoom(), G.cash)); }
+    function updateBizPreview(){
+      if(!bizModal) return;
+      const scn=scnOfYear(G.year), a=bizAmt();
+      const setup=Math.round(a*SETUP_COST), yearsLeft=scn.start+4-G.year+1;
+      document.getElementById("b-preview").innerHTML=
+        `<div class="row"><span>投入資金</span><span>${FMT(a)}</span></div>
+         <div class="row"><span>${bizModal==="expand"?"展店費":"開辦費"} ${(SETUP_COST*100).toFixed(0)}%</span><span>-${FMT(setup)}</span></div>
+         <div class="row total"><span>${bizModal==="expand"?"新增事業價值":"事業起始價值"}</span><span>${FMT(a-setup)}</span></div>
+         <div class="row"><span>風口剩餘</span><span>${yearsLeft} 年（結束自動變現）</span></div>
+         <div class="row"><span>提前收掉</span><span>現值 ×${(1-EXIT_HAIRCUT).toFixed(2)}</span></div>`;
+    }
+    function confirmBiz(){
+      const scn=scnOfYear(G.year), a=bizAmt();
+      if(!scn || a<=0){ closeBizModal(); return; }
+      if(bizModal==="expand" && G.biz && G.biz.scnStart===scn.start){
+        G.cash-=a; G.biz.invested+=a; G.biz.value+=Math.round(a*(1-SETUP_COST));
+        pushLog("展店加碼「"+scn.name+"」"+FMT(a)+"（展店費燒掉 "+FMT(Math.round(a*SETUP_COST))+"）");
+      }else if(bizModal==="new" && !G.biz){
+        G.cash-=a; G.biz={ scnStart:scn.start, invested:a, value:Math.round(a*(1-SETUP_COST)) };
+        pushLog("創業！投入「"+scn.name+"」"+FMT(a)+"（開辦費燒掉 "+FMT(Math.round(a*SETUP_COST))+"）");
+      }
+      closeBizModal(); render();
+    }
+    function exitBizEarly(){
+      if(!G.biz) return;
+      const scn=SCENARIOS.find(s=>s.start===G.biz.scnStart);
+      const got=Math.round(G.biz.value*(1-EXIT_HAIRCUT));
+      G.cash+=got; G.bizDone[scn.start]=true;
+      pushLog("提前頂讓「"+scn.name+"」，實得 "+FMT(got)+"（折價 "+(EXIT_HAIRCUT*100).toFixed(0)+"%）");
+      G.biz=null; render();
+    }
+    function applyBizYear(){
+      if(!G.biz) return;
+      const scn=SCENARIOS.find(s=>s.start===G.biz.scnStart);
+      const idx=G.year-1-scn.start;
+      if(idx>=0 && idx<scn.path.length){
+        const noise=1+(rng(G.year*17+scn.start*7)*2-1)*0.15;
+        let mult=scn.path[idx]*noise + partnerLuckBiz();
+        if(partnerLuck()>=2 && mult<1) mult=1-(1-mult)*0.5;
+        mult=Math.max(0,mult);
+        const before=G.biz.value;
+        G.biz.value=Math.max(0, Math.round(G.biz.value*mult));
+        const d=G.biz.value-before;
+        if(scn.start===26 && d<0) G.flags.dotcomHurt=true;
+        const luckNote = partnerLuckBiz()>0?"（伴侶帶財）":partnerLuckBiz()<0?"（伴侶帶衰）":"";
+        pushLog("「"+scn.name+"」年度結算 "+(d>=0?"+":"")+FMT(d)+luckNote+"（現值 "+FMT(G.biz.value)+"）");
+      }
+      if(G.year>scn.start+4){
+        G.cash+=G.biz.value; G.bizDone[scn.start]=true;
+        pushLog("風口「"+scn.name+"」落幕，事業變現 "+FMT(G.biz.value)+"。");
+        G.biz=null;
+      }
+    }
+
+    function applyFamily(){
+      if(!G.partner) return;
+      let cost=FAMILY_COST, kidIncomeSum=0, bleedSum=0;
+      for(const k of G.kids){
+        const age=G.year-k.bornYear;
+        if(age>=0 && age<18){
+          if(k.upbring==='rich'){ cost+=RICH_COST; k.abil+=0.307+Math.random()*1.22;  k.char+=Math.random()*2.45-0.815; }
+          else                  { cost+=POOR_COST; k.abil+=-0.059+Math.random()*1.22; k.char+=0.017+Math.random()*1.632; }
+          if(k.talentEnrolled && !k.talentMastered && k.talentField){
+            cost+=TALENT_COST; k.talentProg++; k.abil+=0.5;
+            if(Math.random()<TALENT_MASTER_PER_YEAR){
+              k.talentMastered=true; k.abil+=3;
+              const tf=talentById[k.talentField];
+              pushLog("🌟「"+k.name+"」的"+tf.name+"才藝學成了，展現"+tf.career+"的天分！");
+              toast(tf.ico+" "+k.name+" "+tf.name+"學成！");
+            }
+          }
+        }
+        if(age===18 && !k.resolved) resolveKid(k);
+        if(age>18 && k.resolved){
+          if(k.outcome==='earner'){ const inc=kidIncome(k); G.cash+=inc; kidIncomeSum+=inc; }
+          else if(k.outcome==='wastrel' && !k.redeemed){
+            const bleed=Math.max(100000, Math.round(Math.abs(netWorth())*0.02));
+            G.cash-=bleed; bleedSum+=bleed;
+          }
+        }
+      }
+      G.cash-=cost;
+      let msg="家庭開銷 -"+FMT(cost);
+      if(kidIncomeSum>0) msg+="，子女孝親 +"+FMT(kidIncomeSum);
+      if(bleedSum>0)     msg+="，敗家子揮霍 -"+FMT(bleedSum);
+      pushLog("👨‍👩‍👧 "+msg+"（淨"+((-cost+kidIncomeSum-bleedSum)>=0?"+":"")+FMT(-cost+kidIncomeSum-bleedSum)+"）");
+    }
+    function applyIllness(){
+      if(!G.illness && G.partner && G.partner.pers==='curse' && Math.random()<CURSE_ILL_PROB){
+        G.illness={ yearsLeft: 3+Math.floor(Math.random()*3) };
+        pushLog("🩸 突發重病！醫生說……可能撐不了幾年了。（伴侶命帶刑剋）");
+        toast("🩸 血光之災：重病纏身");
+      }
+      if(G.illness){
+        const med=Math.max(300000, Math.round(Math.abs(netWorth())*0.03));
+        G.cash-=med;
+        G.illness.yearsLeft--;
+        if(G.illness.yearsLeft<=0){
+          pushLog("🕯️ 纏綿病榻多年後，你在 "+ageOf(G.year)+" 歲這年撒手人寰。");
+          endGame('illness');
+          return true;
+        }
+        pushLog("🏥 重病調養，醫藥費 -"+FMT(med)+"（估計還剩 "+G.illness.yearsLeft+" 年）");
+      }
+      return false;
+    }
+    function resolveKid(k){
+      const luck=partnerLuck();
+      const abil=k.abil+luck*1.35, char=k.char+luck*2.7;
+      k.finalAbil=abil; k.finalChar=char;
+      const tf=k.talentMastered?talentById[k.talentField]:null;
+      if(char<7){ k.outcome='wastrel'; k.job=null; }
+      else if(abil>=13 || (k.talentMastered && abil>=10)){
+        k.outcome='earner';
+        k.job = (k.talentField==='biz'&&k.talentMastered) || abil>=16 || Math.random()<0.3 ? 'founder':'employee';
+      } else { k.outcome='average'; k.job='employee'; }
+      k.resolved=true;
+      const career = k.outcome==='wastrel' ? '長成了敗家子 💸'
+        : k.job==='founder' ? '出來創業當老闆'+(tf?`的${tf.career}`:'')+' 🚀'
+        : k.outcome==='earner' ? (tf?`成了吃香的${tf.career} 🎓`:'成了會賺錢的上班族 🎓')
+        : '平凡自立、安穩上班';
+      pushLog("👶「"+k.name+"」成年了——"+career+"。");
+      toast((k.outcome==='earner'?(k.job==='founder'?'🚀':'🎓'):k.outcome==='wastrel'?'💸':'🙂')+" "+k.name+" 成年："+career);
+    }
+    let pendingBabies=[];
+    function tryBirth(){
+      if(!G.partner) return;
+      if(ageOf(G.year)>49) return;
+      if(reunionOfYear(G.year)) return;
+      if(Math.random()>=0.16) return;
+      const twin=Math.random()<0.10;
+      const n=twin?2:1;
+      pendingBabies=[];
+      for(let i=0;i<n;i++){
+        const gender=Math.random()<0.5?'boy':'girl';
+        pendingBabies.push({ id:++G.kidSeq, bornYear:G.year, gender,
+          name:kidNames[(G.kidSeq-1)%kidNames.length], abil:0, char:0,
+          upbring:null, resolved:false, redeemed:false, successor:false,
+          talentField:null, talentEnrolled:false, talentProg:0, talentMastered:false,
+          job:null, askCooldown:0 });
+      }
+      openBaby(twin);
+    }
+    function openBaby(twin){
+      const who=pendingBabies.map(b=>b.name).join("、");
+      document.getElementById('baby-body').innerHTML=
+        `<h3>${twin?'🎉 恭喜，是雙胞胎！':'🎉 恭喜，孩子出生了'}</h3>
+         <div class="meta">「${who}」報到${twin?'（養育成本雙倍）':''}。你打算怎麼栽培？</div>
+         <div class="preview">
+           <div class="row"><b>富養</b><span>每年 ${FMT(RICH_COST)}/人 · 資源多、能力強，但<span class="down">容易寵壞</span></span></div>
+           <div class="row"><b>窮養</b><span>每年 ${FMT(POOR_COST)}/人 · 吃苦耐勞、<span class="up">有骨氣</span>，但資源少</span></div>
+         </div>
+         <div class="actions">
+           <button class="buy" onclick="chooseUpbring('rich')">富養</button>
+           <button onclick="chooseUpbring('poor')">窮養</button>
+         </div>`;
+      document.getElementById('baby-modal').hidden=false;
+    }
+    function chooseUpbring(mode){
+      for(const b of pendingBabies){ b.upbring=mode; G.kids.push(b); }
+      pushLog("👶 迎接新成員："+pendingBabies.map(b=>b.name).join("、")+"（"+(mode==='rich'?'富養':'窮養')+"）。");
+      pendingBabies=[];
+      document.getElementById('baby-modal').hidden=true;
+      checkAchievements(); render();
+    }
+    function redeemKid(id){
+      const k=G.kids.find(x=>x.id===id); if(!k||k.outcome!=='wastrel'||k.redeemed) return;
+      if(G.cash<REDEEM_COST){ toast("現金不足以補救（需 "+FMT(REDEEM_COST)+"）"); return; }
+      G.cash-=REDEEM_COST;
+      if(Math.random()<REDEEM_PROB){
+        k.outcome='average'; k.redeemed=true;
+        pushLog("💰 花 "+FMT(REDEEM_COST)+" 為「"+k.name+"」善後——這回浪子回頭了。");
+        toast("🙏 "+k.name+" 回頭了");
+      }else{
+        pushLog("💰 花 "+FMT(REDEEM_COST)+" 想拉「"+k.name+"」一把——錢丟水裡，惡習難改。");
+        toast("😩 補救失敗");
+      }
+      render();
+    }
+    function appointSuccessor(id){
+      const k=G.kids.find(x=>x.id===id); if(!k||k.outcome!=='earner') return;
+      for(const x of G.kids) x.successor=false;
+      k.successor=true; G.successor=k.id;
+      pushLog("👑 指定「"+k.name+"」為接班人，家業後繼有人。");
+      checkAchievements(); render();
+    }
+
+    let talentKidId=null;
+    function openTalent(id){
+      const k=G.kids.find(x=>x.id===id); if(!k) return;
+      talentKidId=id;
+      const enrolled=k.talentEnrolled&&k.talentField;
+      document.getElementById('talent-body').innerHTML=
+        `<h3>🎒 栽培「${k.name}」的才藝</h3>
+         <div class="meta">每年學費 ${FMT(TALENT_COST)}，持續栽培有機會<b>學成一技之長</b>——成年後可能靠這門本事吃飯，出頭天。${enrolled?'<br>目前正在學：<b>'+talentById[k.talentField].name+'</b>（可換領域重新開始）':''}</div>
+         <div class="picks">${TALENT_FIELDS.map(t=>
+           `<div class="pcard ${k.talentField===t.id?'sel':''}" onclick="enrollTalent(${id},'${t.id}')">
+              <div style="font-size:34px">${t.ico}</div>
+              <div class="pn">${t.name}</div><div class="pd">將來的${t.career}</div>
+            </div>`).join('')}</div>`;
+      document.getElementById('talent-modal').hidden=false;
+    }
+    function enrollTalent(id,fieldId){
+      const k=G.kids.find(x=>x.id===id); if(!k) return;
+      if(k.talentField!==fieldId){ k.talentField=fieldId; k.talentProg=0; k.talentMastered=false; }
+      k.talentEnrolled=true;
+      pushLog("🎒 讓「"+k.name+"」開始學"+talentById[fieldId].name+"（每年學費 "+FMT(TALENT_COST)+"）。");
+      document.getElementById('talent-modal').hidden=true;
+      render();
+    }
+    function quitTalent(id){
+      const k=G.kids.find(x=>x.id===id); if(!k) return;
+      k.talentEnrolled=false;
+      pushLog("🎒「"+k.name+"」暫停了才藝課。");
+      render();
+    }
+
+    let pendingAskCtx=null;
+    function maybeKidAsk(){
+      if(anyModalOpen()) return;
+      const cands=G.kids.filter(k=>k.resolved && (G.year-k.bornYear)>18 && k.outcome!=='wastrel' && (k.askCooldown||0)<=G.year);
+      for(const k of cands){ if(Math.random()<ASK_PROB){ openAsk(k); return; } }
+    }
+    function anyModalOpen(){
+      return ['baby-modal','reunion-modal','ask-modal','lotto-modal','partner-modal','talent-modal']
+        .some(id=>!document.getElementById(id).hidden);
+    }
+    function openAsk(k){
+      k.askCooldown=G.year+ASK_COOLDOWN;
+      const venture = k.job==='founder';
+      const suggest = Math.max(venture?800000:300000, Math.round(Math.abs(netWorth())*(venture?0.06:0.03)));
+      const abil=k.finalAbil ?? k.abil;
+      const pSucc=Math.max(.25, Math.min(.75, .30+abil*0.02));
+      pendingAskCtx={kidId:k.id, venture, suggest, pSucc};
+      const tf=k.talentMastered?talentById[k.talentField]:null;
+      const who=`<b>${k.name}</b>${tf?`（${tf.career}）`:''}`;
+      document.getElementById('ask-body').innerHTML= venture
+        ? `<h3>📞 ${k.name} 想創業調頭寸</h3>
+           <div class="meta">${who} 說看準了商機想自己當老闆，回來跟你調一筆<b>創業資金</b>。<br>
+           成功的話會連本帶利孝敬你，<b class="down">但生意有風險，失敗這筆錢就打水漂了</b>。<br>
+           估計成功率約 <b>${Math.round(pSucc*100)}%</b>。想給多少？（給 0＝婉拒）</div>`
+        : `<h3>📞 ${k.name} 回來週轉</h3>
+           <div class="meta">${who} 遇上人生大事（買房／結婚／急用），想跟家裡<b>週轉一筆</b>。<br>
+           這是給孩子的一份心意，<b>不會有金錢回報</b>，但親情無價。想給多少？（給 0＝婉拒）</div>`;
+      const amt=document.getElementById('ask-amt');
+      amt.value=Math.min(suggest, Math.max(0,Math.floor(G.cash)));
+      document.getElementById('ask-steps').innerHTML=
+        [['一半'],['建議額'],['加碼']].map((s,i)=>`<button data-ask="${i}">${s[0]}</button>`).join('');
+      document.querySelectorAll('#ask-steps [data-ask]').forEach((b,i)=>b.onclick=()=>{
+        const v=[Math.floor(suggest/2),suggest,suggest*2][i];
+        amt.value=v; updateAskPreview();
+      });
+      document.getElementById('ask-give').textContent = venture?'投資他 🚀':'給這筆錢 ❤️';
+      updateAskPreview();
+      document.getElementById('ask-modal').hidden=false;
+      amt.focus(); amt.select();
+    }
+    function askAmt(){ let a=parseInt(document.getElementById('ask-amt').value)||0; return Math.max(0,Math.min(a,Math.floor(Math.max(0,G.cash)))); }
+    function updateAskPreview(){
+      if(!pendingAskCtx) return;
+      const a=askAmt();
+      const box=document.getElementById('ask-preview');
+      if(pendingAskCtx.venture){
+        box.innerHTML=
+          `<div class="row"><span>給出資金</span><span class="down">-${FMT(a)}</span></div>
+           <div class="row"><span>成功率</span><span>${Math.round(pendingAskCtx.pSucc*100)}%</span></div>
+           <div class="row"><span>成功回報</span><span class="up">約 ${FMT(Math.round(a*1.8))}～${FMT(a*3)}</span></div>
+           <div class="row total"><span>失敗</span><span class="down">血本無歸</span></div>`;
+      }else{
+        box.innerHTML=
+          `<div class="row"><span>給出心意</span><span class="down">-${FMT(a)}</span></div>
+           <div class="row"><span>回報</span><span class="sec">無（親情加溫）</span></div>`;
+      }
+    }
+    function confirmAsk(give){
+      const ctx=pendingAskCtx;
+      document.getElementById('ask-modal').hidden=true; pendingAskCtx=null;
+      if(!ctx){ render(); return; }
+      const k=G.kids.find(x=>x.id===ctx.kidId);
+      const a=give?askAmt():0;
+      if(!k){ render(); return; }
+      if(a<=0){
+        pushLog("📞「"+k.name+"」開口要錢，你婉拒了。");
+      }else{
+        G.cash-=a;
+        if(ctx.venture){
+          if(Math.random()<ctx.pSucc){
+            const back=Math.round(a*(1.8+Math.random()*1.2));
+            G.cash+=back; G.flags.angelWin=true;
+            pushLog("🚀「"+k.name+"」創業成功！投入 "+FMT(a)+" 連本帶利回收 "+FMT(back)+"。");
+            toast("🚀 "+k.name+" 創業成功，回本 "+FMTC(back));
+          }else{
+            pushLog("💸「"+k.name+"」創業失敗，"+FMT(a)+" 打了水漂。");
+            toast("💸 "+k.name+" 創業失敗，錢沒了");
+          }
+        }else{
+          G.flags.familyWarm=(G.flags.familyWarm||0)+1;
+          pushLog("❤️ 資助「"+k.name+"」"+FMT(a)+"，一家和樂。");
+          toast("❤️ 資助 "+k.name);
+        }
+      }
+      checkAchievements(); render();
+    }
+
+    let matchGender='girl', matchCandidates=[], matchSel=null;
+    function openMatch(gender){
+      matchGender=gender;
+      const pool=[1,2,3,4,5,6,7];
+      for(let i=pool.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+      const picks=pool.slice(0,3).map(n=>({
+        gender, n, name:pnames[gender][n-1], vibe:VIBES[Math.floor(Math.random()*VIBES.length)],
+        pers:PERSONALITIES[pickWeighted(PERS_WEIGHT)].id
+      }));
+      matchCandidates=picks; matchSel=null;
+      document.getElementById('partner-picks').innerHTML=picks.map((p,i)=>
+        `<div class="pcard" data-i="${i}" onclick="selectMatch(${i})">
+           <img src="${partnerImg(gender,p.n)}" alt="${p.name}">
+           <div class="pn">${p.name}</div><div class="pd">${p.vibe}</div>
+         </div>`).join("");
+      document.getElementById('partner-confirm').disabled=true;
+      document.getElementById('partner-modal').hidden=false;
+    }
+    function selectMatch(i){
+      matchSel=i;
+      document.querySelectorAll('#partner-picks .pcard').forEach((c,idx)=>c.classList.toggle('sel',idx===i));
+      document.getElementById('partner-confirm').disabled=false;
+    }
+    function confirmMatch(){
+      if(matchSel==null) return;
+      const c=matchCandidates[matchSel];
+      G.partner={ gender:c.gender, n:c.n, name:c.name, pers:c.pers };
+      const pd=PERSONALITIES.find(p=>p.id===c.pers);
+      pushLog("💍 與「"+c.name+"」結婚了。婚後才發現對方是「"+pd.name+"」——"+pd.desc+"。");
+      toast("💍 與 "+c.name+" 結婚");
+      document.getElementById('partner-modal').hidden=true;
+      checkAchievements(); render();
+    }
+    function divorce(){
+      if(!G.partner) return;
+      const loss=Math.max(0, Math.round(Math.abs(netWorth())*0.2));
+      G.cash-=loss;
+      pushLog("💔 與「"+G.partner.name+"」離婚，分產損失 "+FMT(loss)+"（淨值 -20%）。");
+      toast("💔 離婚，損失 "+FMT(loss));
+      G.partner=null; G.successor=null;
+      render();
+    }
+
+    function checkLottoHint(){
+      if(G.year%10===5){
+        G.lotto.hintYear=G.year+1+Math.floor(Math.random()*3);
+        pushLog("🔮 恍惚間想起：第 "+G.lotto.hintYear+" 年那期樂透，好像會開出大獎……");
+      }
+    }
+    function buyLotto(){
+      if(G.lotto.lastPlayYear===G.year){ toast("今年這期已經開過了，明年再來"); return; }
+      const nEl=document.getElementById('lotto-n');
+      let n=Math.max(1, Math.min(1000, parseInt(nEl.value)||1));
+      const cost=n*LOTTO_COST;
+      if(G.cash<cost){ toast("現金不足（需 "+FMT(cost)+"）"); return; }
+      G.cash-=cost; G.lotto.spent+=cost; G.lotto.lastPlayYear=G.year;
+      const boosted = G.year===G.lotto.hintYear;
+      if(boosted) G.lotto.hintYear=0;
+      let small=0, jackpots=0;
+      for(let i=0;i<n;i++){ const r=drawTicket(boosted); if(r==='JACK') jackpots++; else small+=r; }
+      jackpots=Math.min(jackpots,1);
+      let jackAmt=0, tax=0;
+      if(jackpots>0){
+        const base=50000000+Math.floor(Math.random()*100000000);
+        jackAmt=base*jackpots;
+        tax=Math.round(jackAmt*0.2);
+        G.lotto.jackpotHit=true;
+      }
+      const gross=small+jackAmt, net=gross-tax;
+      G.cash+=net; G.lotto.won+=net;
+      const nums=Array.from({length:6},()=>1+Math.floor(Math.random()*38));
+      document.getElementById('lotto-result').innerHTML=
+        `<h3 class="${jackpots>0?'gold':''}">${jackpots>0?'🎊 頭獎！！':gross>cost?'🎉 有中！':gross>0?'回收一點':'銃龜'}</h3>
+         <div class="lotto-box">${nums.map(x=>`<span class="lotto-num">${x}</span>`).join("")}</div>
+         <div class="preview" style="margin-top:12px">
+           <div class="row"><span>投注 ${n} 注</span><span class="down">-${FMT(cost)}</span></div>
+           ${jackpots>0?`<div class="row"><span>頭獎 ×${jackpots}</span><span class="gold">+${FMT(jackAmt)}</span></div>
+           <div class="row"><span>獎金扣繳 20%</span><span class="down">-${FMT(tax)}</span></div>`:''}
+           ${small>0?`<div class="row"><span>其他獎項</span><span class="up">+${FMT(small)}</span></div>`:''}
+           <div class="row total"><span>本次淨${net-cost>=0?'賺':'賠'}</span><span class="${net-cost>=0?'up':'down'}">${net-cost>=0?'+':''}${FMT(net-cost)}</span></div>
+         </div>`;
+      document.getElementById('lotto-modal').hidden=false;
+      checkAchievements();
+    }
+
+    function maybeReunion(){
+      const r=reunionOfYear(G.year);
+      if(!r || G.reunionDone[r.year]) return;
+      document.getElementById('reunion-body').innerHTML=
+        `<h3>🎓 ${r.age} 歲同學會</h3>
+         <div class="meta">畢業多年，老同學相約聚聚，順便比比誰混得好（比的是<b>成就點數</b>）。<br>
+           你目前 <b class="gold">${achPtsTotal()} 點</b>。這場的獎金池上看 <b class="gold">${FMT(r.pool)}</b>。</div>
+         <div class="preview"><div class="row"><span>赴約要包個場面紅包</span><span class="down">-${FMT(reunionFee())}</span></div>
+           <div class="row"><span>不去</span><span>省下紅包，但放棄獎金</span></div></div>
+         <div class="actions">
+           <button class="ghost" onclick="skipReunion()">這次不去</button>
+           <button class="buy" onclick="goReunion()">赴約較量 🍻</button>
+         </div>`;
+      document.getElementById('reunion-modal').hidden=false;
+    }
+    function reunionFee(){ return Math.min(500000, Math.max(20000, Math.round(Math.abs(netWorth())*0.005))); }
+    function skipReunion(){
+      const r=reunionOfYear(G.year); G.reunionDone[r.year]=true;
+      pushLog("🎓 "+r.age+" 歲同學會——你沒去，錯過了較量。");
+      document.getElementById('reunion-modal').hidden=true; render();
+    }
+    function goReunion(){
+      const r=reunionOfYear(G.year); G.reunionDone[r.year]=true;
+      const fee=reunionFee(); G.cash-=fee;
+      const me=achPtsTotal();
+      const npc=Array.from({length:5},()=>Math.round(r.npcMax*(0.4+Math.random()*0.9)));
+      const board=[{name:'你（本人）',score:me,me:true}, ...npc.map((s,i)=>({name:'老同學'+(i+1),score:s,me:false}))];
+      board.sort((a,b)=>b.score-a.score);
+      const rank=board.findIndex(x=>x.me);
+      const prize=Math.round(r.pool*REUNION_SHARE[rank]);
+      G.cash+=prize;
+      if(rank===0) G.flags.reunionChamp=true;
+      pushLog("🎓 "+r.age+" 歲同學會：第 "+(rank+1)+" 名，紅包 -"+FMT(fee)+"，分得獎金 +"+FMT(prize)+"。");
+      document.getElementById('reunion-body').innerHTML=
+        `<h3>🎓 ${r.age} 歲同學會 · 結果</h3>
+         <div class="meta">你排第 <b class="gold">${rank+1}</b> 名，分得獎金 <b class="gold">${FMT(prize)}</b>${rank===0?'（🏆 冠軍！）':''}</div>
+         <div style="margin:10px 0">${board.map((x,i)=>
+           `<div class="reunion-rank ${x.me?'me':''}"><span>${i+1}. ${x.name}</span><span>${x.score} 點</span></div>`).join("")}</div>
+         <div class="actions"><button onclick="closeReunion()">散會</button></div>`;
+      checkAchievements();
+    }
+    function closeReunion(){ document.getElementById('reunion-modal').hidden=true; render(); }
+
+    function renderLife(){
+      const pb=document.getElementById('partner-box');
+      if(!G.partner){
+        pb.innerHTML=
+          (G.illness?`<div class="hint" style="border-left-color:var(--down)"><b class="warn">🩸 重病纏身</b>：估計還剩 <b>${G.illness.yearsLeft}</b> 年，每年須付高額醫藥費。</div>`:'')
+          +`<div class="meta" style="margin-bottom:10px">單身中。找個對象結婚，另一半的個性會帶來不同財運，還能生養孩子。</div>
+          <div style="display:flex;gap:8px">
+            <button class="buy" style="flex:1;padding:11px" onclick="openMatch('girl')">找對象 👩</button>
+            <button class="buy" style="flex:1;padding:11px" onclick="openMatch('boy')">找對象 👨</button>
+          </div>`;
+      }else{
+        const pd=PERSONALITIES.find(p=>p.id===G.partner.pers);
+        const luckTxt = pd.luck===2?'<span class="up">財運亨通 ★★</span>':pd.luck===1?'<span class="up">帶點財運 ★</span>':
+                        pd.luck===0?'普通（不帶財不帶衰）':'<span class="down">帶衰 ▼</span>';
+        pb.innerHTML=`<div class="lifecard">
+            <img src="${partnerImg(G.partner.gender,G.partner.n)}" alt="${G.partner.name}">
+            <div class="info">
+              <div class="nm">${G.partner.name}　<span class="badge">${pd.name}</span></div>
+              <div class="ln">個性財運：${luckTxt}</div>
+              <div class="ln">${pd.desc}</div>
+              <div class="ln">每年家庭開銷 ${FMT(FAMILY_COST)}（不含養育）</div>
+            </div></div>
+          ${G.illness?`<div class="hint" style="border-left-color:var(--down)"><b class="warn">🩸 重病纏身</b>：估計還剩 <b>${G.illness.yearsLeft}</b> 年，每年須付高額醫藥費。命已成，離婚也回不了天。</div>`:''}
+          <button class="sell" style="width:100%;padding:11px" onclick="if(confirm('確定離婚？將損失淨值 20%'))divorce()">💔 離婚（損失淨值 20%）</button>`;
+      }
+      const kb=document.getElementById('kids-box');
+      if(!G.partner){ kb.innerHTML=`<div class="meta">結婚後才能生養孩子。</div>`; }
+      else if(!G.kids.length){ kb.innerHTML=`<div class="meta">還沒有孩子。婚後每年有機會迎接新生命（含機率性雙胞胎）。</div>`; }
+      else{
+        kb.innerHTML=G.kids.map(k=>{
+          const age=G.year-k.bornYear;
+          const tf=k.talentField?talentById[k.talentField]:null;
+          const talentTag = k.talentMastered
+            ? `<span class="kbadge" style="border-color:var(--gold);color:var(--gold)">${tf.ico}${tf.name}✓</span>`
+            : (k.talentEnrolled&&tf) ? `<span class="kbadge">${tf.ico}${tf.name}修習中</span>` : '';
+          let status, act='';
+          if(age<18){
+            status=`成長中 ${age}/18`;
+            act = k.talentEnrolled
+              ? `<button onclick="openTalent(${k.id})">換才藝</button><button class="ghost" onclick="quitTalent(${k.id})">停課</button>`
+              : `<button class="buy" onclick="openTalent(${k.id})">🎒 才藝班</button>`;
+          }
+          else if(k.outcome==='earner'){
+            const role = k.job==='founder'?'<span class="up">創業家 🚀</span>':'<span class="up">會賺錢 🎓</span>';
+            status=`${role}${tf&&k.talentMastered?'·'+tf.career:''}${k.successor?' 👑接班人':''}`;
+            if(!k.successor && !G.successor) act=`<button onclick="appointSuccessor(${k.id})">指定接班人</button>`;
+          }
+          else if(k.outcome==='wastrel'){ status=k.redeemed?`<span class="up">已浪子回頭</span>`:`<span class="down">敗家子（每年吸血）</span>`;
+            if(!k.redeemed) act=`<button class="sell" onclick="redeemKid(${k.id})">家產補救 ${FMTC(REDEEM_COST)}</button>`; }
+          else status=`平凡自立`;
+          return `<div class="kidrow"><span><b>${k.name}</b> <span class="kbadge">${k.upbring==='rich'?'富養':'窮養'}</span>${talentTag}</span>
+            <span style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end">${status}${act}</span></div>`;
+        }).join("");
+      }
+      const lb=document.getElementById('lotto-box');
+      const hint = (G.lotto.hintYear && G.lotto.hintYear>=G.year)
+        ? `<div class="hint">🔮 記憶提示：第 <b>${G.lotto.hintYear}</b> 年那期<b>大獎機會高</b>，那年務必進場。${G.year===G.lotto.hintYear?'<span class="up">（就是今年！）</span>':''}</div>`
+        : `<div class="meta" style="margin-bottom:8px">每注 ${FMT(LOTTO_COST)}，長期期望是負的——但每 10 年記憶會想起一次<b>明牌年</b>。</div>`;
+      const played = G.lotto.lastPlayYear===G.year;
+      lb.innerHTML=hint+
+        `<div class="qtyrow"><input type="number" class="qtybig" id="lotto-n" min="1" max="1000" value="10" inputmode="numeric" style="font-size:16px" ${played?'disabled':''}>
+           <span class="sec">注</span></div>
+         <button class="buy" style="width:100%;padding:12px" onclick="buyLotto()" ${played?'disabled style=opacity:.4':''}>${played?'✅ 今年這期已開獎':'🎰 買樂透（開獎，每年一次）'}</button>
+         <div class="meta" style="margin-top:8px">累計投注 ${FMT(G.lotto.spent)}　回收 ${FMT(G.lotto.won)}　淨${G.lotto.won-G.lotto.spent>=0?'賺':'賠'} ${FMT(G.lotto.won-G.lotto.spent)}</div>`;
+      const wastrel=G.kids.some(k=>k.outcome==='wastrel'&&!k.redeemed);
+      const heirable=G.kids.some(k=>k.outcome==='earner')&&!G.successor;
+      const dot = (!G.partner) || (G.year===G.lotto.hintYear) || wastrel || heirable;
+      document.getElementById('life-dot').hidden=!dot;
+    }
+    function renderAch(){
+      document.getElementById('ach-count').textContent=Object.keys(G.ach).length;
+      document.getElementById('ach-pts-title').textContent="· "+achPtsTotal()+" 點";
+      document.getElementById('ach-list').innerHTML=ACHIEVEMENTS.map(a=>{
+        const got=G.ach[a.id];
+        return `<div class="achrow ${got?'':'locked'}"><div class="ico">${got?a.ico:'🔒'}</div>
+          <div class="t"><div class="n">${a.name}</div><div class="d">${a.desc}</div></div>
+          <div class="p">+${a.pts}</div></div>`;
+      }).join("");
+    }
+
+    function nextYear(){
+      if(G.year>=DATA.meta.gameYears){ endGame(); return; }
+      G.netHist.push({year:G.year, net:netWorth()});
+      G.year++;
+      applyDividends();
+      applyPropCashflow();
+      applyBizYear();
+      applyFamily();
+      if(applyIllness()){ return; }
+      checkLottoHint();
+      checkAchievements();
+      render();
+      tryBirth();
+      maybeReunion();
+      maybeKidAsk();
+    }
+    function applyDividends(){
+      let sum=0;
+      for(const s of DATA.stocks){
+        if(!s.divYield) continue;
+        const p=priceOf(s.id,G.year), h=G.holdings[s.id];
+        if(p && h>0) sum+=Math.round(p*h*s.divYield);
+      }
+      if(sum>0){ G.cash+=sum; pushLog("ETF 配息入帳 +"+FMT(sum)); }
+    }
+    function applyPropCashflow(){
+      if(!G.props.length) return;
+      let rentSum=0, paySum=0;
+      for(const p of G.props){
+        const t=propTypeById[p.typeId];
+        rentSum += Math.round(propValue(p)*t.rent);
+        if(p.loan>0){
+          const interest=Math.round(p.loan*MORTG_RATE);
+          const pay=Math.min(p.payment||interest, p.loan+interest);
+          p.loan=Math.max(0, p.loan-(pay-interest));
+          paySum+=pay;
+        }
+      }
+      const net=rentSum-paySum;
+      G.cash += net;
+      pushLog("房產結算：收租 "+FMT(rentSum)+"，繳貸 "+FMT(paySum)+"（含本金），淨"+
+        (net>=0?"+":"")+FMT(net)+(G.cash<0?"（⚠ 現金透支）":""));
+    }
+    function endGame(cause){
+      checkAchievements();
+      G.netHist.push({year:G.year, net:netWorth()});
+      const net=netWorth(), mult=net/START_CASH;
+      const died = cause==='illness';
+      const evalMult = mult*(G.successor?1.1:1);
+      let rank = evalMult>50?"S · 財富之神":evalMult>20?"A · 一代巨富":evalMult>8?"B · 成功富豪":evalMult>3?"C · 小康人生":evalMult>1?"D · 勉強打平":"F · 又窮死一次";
+      const earners=G.kids.filter(k=>k.outcome==='earner').length;
+      const founders=G.kids.filter(k=>k.job==='founder').length;
+      const wastrels=G.kids.filter(k=>k.outcome==='wastrel'&&!k.redeemed).length;
+      const famLine = G.partner
+        ? `伴侶 ${G.partner.name}（${PERSONALITIES.find(p=>p.id===G.partner.pers).name}）｜子女 ${G.kids.length} 人`
+          + (earners?`，${earners} 位有出息`:'') + (founders?`（含 ${founders} 位創業家）`:'') + (wastrels?`，${wastrels} 位敗家`:'') + (G.successor?'｜👑 後繼有人':'')
+        : '孤身一人走完一生';
+      const title = died
+        ? `🕯️ 天命有時而盡 · 享年 ${ageOf(G.year)} 歲`
+        : `50 年落幕（${DATA.meta.startRealYear}–${DATA.meta.endRealYear}）· 享年 ${ageOf(G.year)} 歲`;
+      document.getElementById("app").innerHTML=
+        `<div class="end"><h1>${title}</h1>
+         ${died?`<div class="sub warn">你在第 ${G.year} 年因病早逝，未能走完 50 年——身後留下</div>`:''}
+         <div class="sub">起始 ${FMT(START_CASH)} → 最終資產</div>
+         <div class="big">${FMT(net)}</div>
+         <div>成長 <b class="${mult>=1?'up':'down'}">${mult.toFixed(1)}x</b> ｜ 評價 <b class="gold">${rank}</b>${G.successor?' <span class="badge">傳承 +10%</span>':''}</div>
+         <div class="sub" style="margin-top:10px">🏆 成就 ${Object.keys(G.ach).length}/${ACHIEVEMENTS.length}（${achPtsTotal()} 點）</div>
+         <div class="sub">👨‍👩‍👧 ${famLine}</div>
+         <div class="sub">🎰 樂透累計淨${G.lotto.won-G.lotto.spent>=0?'賺':'賠'} ${FMT(G.lotto.won-G.lotto.spent)}</div>
+         <button class="next" style="max-width:220px;margin:22px auto 0" onclick="newGame()">再重生一次</button>
+         </div>`;
+    }
+
+    function drawChart(){
+      const c=document.getElementById("chart"); if(!c) return;
+      const dpr=window.devicePixelRatio||1, W=c.clientWidth, H=120;
+      c.width=W*dpr; c.height=H*dpr; const ctx=c.getContext("2d"); ctx.scale(dpr,dpr);
+      ctx.clearRect(0,0,W,H);
+      const pts=G.netHist.concat([{year:G.year,net:netWorth()}]);
+      if(pts.length<2){return;}
+      const vals=pts.map(p=>p.net), max=Math.max(...vals), min=Math.min(...vals,0);
+      const x=i=>10+i*(W-20)/(pts.length-1), y=v=>H-8-(v-min)/(max-min||1)*(H-16);
+      ctx.beginPath();
+      pts.forEach((p,i)=>{ const X=x(i),Y=y(p.net); i?ctx.lineTo(X,Y):ctx.moveTo(X,Y); });
+      ctx.strokeStyle="#f5c451"; ctx.lineWidth=2; ctx.stroke();
+      ctx.lineTo(x(pts.length-1),H-8); ctx.lineTo(x(0),H-8); ctx.closePath();
+      ctx.fillStyle="rgba(245,196,81,.12)"; ctx.fill();
+    }
+
+    function renderProps(){
+      document.getElementById("re-head").textContent =
+        "🏠 高雄房地產 · 每坪 "+FMT(pingPrice(G.year));
+      const body=document.getElementById("prop-body"); body.innerHTML="";
+      for(const t of PROP_TYPES){
+        const price=propPriceAt(t.id,G.year), down=Math.round(price*(1-LTV))+Math.round(price*BUY_COST);
+        const rent=Math.round(price*t.rent), afford=down<=G.cash;
+        body.insertAdjacentHTML("beforeend",
+          `<tr>
+            <td><span class="name">${t.name}</span> <span class="sec">${t.size}坪</span><br><span class="sec">${t.sector}</span></td>
+            <td title="${FMT(price)}">${FMTC(price)}</td>
+            <td class="${afford?'':'down'}" title="${FMT(down)}">${FMTC(down)}</td>
+            <td class="up">${FMTC(rent)}</td>
+            <td><button class="buy" onclick="openBuyProp('${t.id}')" ${afford?'':'disabled style=opacity:.35'}>買</button></td>
+          </tr>`);
+      }
+      const wrap=document.getElementById("owned-wrap");
+      if(!G.props.length){ wrap.innerHTML=""; return; }
+      let rows="";
+      for(const p of G.props){
+        const t=propTypeById[p.typeId], val=propValue(p), eq=val-p.loan;
+        const gain=val-Math.round(val*SELL_COST)-p.loan - p.cashIn;
+        rows+=`<tr>
+          <td><span class="name">${t.name}</span> <span class="sec">${t.size}坪</span><br><span class="sec">第${p.buyYear}年購・${FMTC(p.buyPrice)}</span></td>
+          <td title="${FMT(val)}">${FMTC(val)}</td>
+          <td class="sec" title="${FMT(p.loan)}">${FMTC(p.loan)}</td>
+          <td class="${gain>=0?'up':'down'}" title="${FMT(gain)}">${gain>=0?'+':''}${FMTC(gain)}</td>
+          <td><button class="sell" onclick="openSellProp(${p.pid})">賣</button></td>
+        </tr>`;
+      }
+      wrap.innerHTML=
+        `<div class="sec" style="margin-bottom:6px">我的房產（現值 / 貸款餘額 / 若現在賣的損益）</div>
+         <div class="tscroll"><table><thead><tr><th>物件</th><th>現值</th><th>貸款</th><th>損益</th><th>操作</th></tr></thead>
+         <tbody>${rows}</tbody></table></div>`;
+    }
+
+    function renderBiz(){
+      const box=document.getElementById("biz-box");
+      const scn=scnOfYear(G.year);
+      document.getElementById("biz-dot").hidden = !(scn && !G.bizDone[scn.start] && !G.biz);
+      if(G.biz){
+        const s=SCENARIOS.find(x=>x.start===G.biz.scnStart);
+        const pnl=G.biz.value-G.biz.invested;
+        const left=s.start+4-G.year+1;
+        box.innerHTML=
+          `<div class="hint" style="border-left-color:var(--accent)">
+            經營中：<b>${s.name}</b>（${s.biz}）｜ 投入 ${FMT(G.biz.invested)} → 現值 <b>${FMT(G.biz.value)}</b>
+            <span class="${pnl>=0?'up':'down'}">（${pnl>=0?'+':''}${FMT(pnl)}）</span><br>
+            <span class="sec">${left>0? '風口還剩 '+left+' 年，結束自動變現':'即將落幕'}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+          ${(scn && scn.start===s.start && G.biz.invested<s.cap)?
+            `<button class="buy" style="flex:1;padding:11px" onclick="openBiz(true)" ${G.cash<10000?'disabled style=opacity:.35':''}>加碼展店（上限剩 ${FMTC(s.cap-G.biz.invested)}）</button>`:""}
+          <button class="sell" style="flex:1;padding:11px" onclick="exitBizEarly()">提前頂讓（現值 ×${(1-EXIT_HAIRCUT).toFixed(2)}）</button>
+          </div>`;
+        return;
+      }
+      if(scn && !G.bizDone[scn.start]){
+        const left=scn.start+4-G.year+1;
+        box.innerHTML=
+          `<div class="hint" style="border-left-color:var(--accent)">
+            <b>${scn.name}</b> · ${scn.biz}<br><span class="sec">${scn.desc}</span><br>
+            <span class="sec">投入上限 ${FMT(scn.cap)} ｜ 這波風口還剩 ${left} 年</span>
+          </div>
+          <button class="buy" style="width:100%;padding:12px" onclick="openBiz()" ${G.cash<10000?'disabled style=opacity:.35':''}>投入創業</button>`;
+      }else{
+        box.innerHTML='<div class="sec">這幾年沒什麼像樣的風口……等下一個時代吧。</div>';
+      }
+    }
+
+    function render(){
+      document.getElementById("s-year").innerHTML =
+        "重生第 "+G.year+" 年 · "+ageOf(G.year)+" 歲 · <small>西元 "+realYearOf(G.year)+"</small>";
+      const cashEl=document.getElementById("s-cash");
+      cashEl.textContent = FMTC(G.cash); cashEl.title = FMT(G.cash);
+      cashEl.className = "v"+(G.cash<0?" down":"");
+      const svEl=document.getElementById("s-stockval");
+      svEl.textContent = FMTC(stockValue()); svEl.title = FMT(stockValue());
+      const pe=propEquity(), pl=totalLoan();
+      document.getElementById("s-propval").innerHTML =
+        FMTC(pe) + (pl>0? ' <small>貸'+FMTC(pl)+'</small>' : '');
+      const net=netWorth();
+      const netEl=document.getElementById("s-net");
+      netEl.textContent = FMTC(net); netEl.title = FMT(net);
+      const prev = G.netHist.length? G.netHist[G.netHist.length-1].net : START_CASH;
+      const chg = net-prev, pct= prev? chg/prev*100:0;
+      const chgEl=document.getElementById("s-chg");
+      chgEl.innerHTML = (chg>=0?"▲ ":"▼ ") + FMTC(Math.abs(chg)) + " ("+pct.toFixed(1)+"%) · 去年至今";
+      chgEl.className = "chg " + (chg>=0?"up":"down");
+
+      const body=document.getElementById("stock-body"); body.innerHTML="";
+      for(const s of DATA.stocks){
+        const p=priceOf(s.id,G.year), prevP=priceOf(s.id,G.year-1);
+        const held=G.holdings[s.id];
+        if(!p && held===0){
+          body.insertAdjacentHTML("beforeend",
+            `<tr style="opacity:.4"><td><span class="name">${s.fictionName}</span><br><span class="sec">${s.sector}·尚未上市</span></td>
+             <td>—</td><td>—</td><td>0</td><td>—</td><td>—</td></tr>`);
+          continue;
+        }
+        const owned = held>0;
+        const avg = owned ? G.costBasis[s.id]/held : null;
+        const avgTxt = avg!=null ? fmtPx(avg) : "—";
+        const avgCls = (avg!=null&&p) ? (p>=avg?"up":"down") : "sec";
+        const mv = p? p*held : 0;
+        const pnl = (avg!=null&&p) ? mv-G.costBasis[s.id] : null;
+        body.insertAdjacentHTML("beforeend",
+          `<tr${owned?' style="background:rgba(110,168,255,.08)"':''}>
+            <td><span class="name">${s.fictionName}</span>${owned?' <span class="badge" style="padding:0 6px">持有</span>':''}<br><span class="sec">${s.sector}</span></td>
+            <td>${p?fmtPx(p):"—"}</td>
+            <td class="${avgCls}">${avgTxt}</td>
+            <td>${owned?numC(held):"0"}</td>
+            <td>${owned&&p?FMTC(mv):"—"}${owned&&pnl!=null?`<br><span class="sec ${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${FMTC(pnl)}</span>`:''}</td>
+            <td style="white-space:nowrap">
+              ${p?`<button class="buy" onclick="openTrade('${s.id}','buy')">買</button>
+                  <button class="sell" onclick="openTrade('${s.id}','sell')" ${held<=0?'disabled style=opacity:.35':''}>賣</button>`:"—"}
+            </td>
+          </tr>`);
+      }
+      renderHints();
+      renderProps();
+      renderBiz();
+      renderLife();
+      renderAch();
+      drawChart();
+      document.getElementById("log").innerHTML = G.log.slice(0,30).map(l=>"<div>"+l+"</div>").join("");
+      document.getElementById("next-btn").textContent =
+        G.year>=DATA.meta.gameYears ? "結算人生 🏁" : "推進到下一年 ▶";
+    }
+
+    function switchTab(name){
+      document.querySelectorAll(".tabitem").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
+      ["home","stock","prop","biz","life"].forEach(n=>document.getElementById("pane-"+n).hidden=(n!==name));
+      const sc=document.querySelector(".scroll"); if(sc) sc.scrollTop=0;
+    }
+    function bindAppEvents(){
+      document.getElementById("next-btn").onclick=nextYear;
+      document.querySelectorAll(".tabitem").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+      document.getElementById("help-btn").onclick=()=>document.getElementById("help-modal").hidden=false;
+      document.getElementById("ach-btn").onclick=()=>{ renderAch(); document.getElementById("ach-modal").hidden=false; };
+    }
+
+    Object.assign(window, {
+      openTrade, openBuyProp, openSellProp, openBiz, exitBizEarly,
+      chooseUpbring, redeemKid, appointSuccessor, openTalent, quitTalent, enrollTalent,
+      openMatch, selectMatch, divorce, confirmMatch, buyLotto,
+      skipReunion, goReunion, closeReunion, newGame
+    });
+
+    bindAppEvents();
+    document.getElementById("m-cancel").onclick=closeTrade;
+    document.getElementById("m-confirm").onclick=confirmTrade;
+    document.getElementById("m-qty").addEventListener("input",updatePreview);
+    document.querySelectorAll("#trade-modal .steps [data-d]").forEach(b=>b.onclick=()=>{
+      const q=document.getElementById("m-qty");
+      q.value=Math.max(0,(parseInt(q.value)||0)+parseInt(b.dataset.d)); updatePreview();
+    });
+    document.querySelectorAll("#trade-modal .steps [data-q]").forEach(b=>b.onclick=()=>{
+      if(!trade) return;
+      const cap= trade.side==="buy"? maxBuyable(trade.id):G.holdings[trade.id];
+      const q=document.getElementById("m-qty");
+      q.value = b.dataset.q==="max"? cap : Math.floor(cap/2); updatePreview();
+    });
+    document.getElementById("trade-modal").addEventListener("click",e=>{ if(e.target.id==="trade-modal") closeTrade(); });
+    document.getElementById("m-qty").addEventListener("keydown",e=>{ if(e.key==="Enter") confirmTrade(); });
+    document.getElementById("b-cancel").onclick=closeBizModal;
+    document.getElementById("b-confirm").onclick=confirmBiz;
+    document.getElementById("b-amt").addEventListener("input",updateBizPreview);
+    document.getElementById("b-amt").addEventListener("keydown",e=>{ if(e.key==="Enter") confirmBiz(); });
+    document.getElementById("biz-modal").addEventListener("click",e=>{ if(e.target.id==="biz-modal") closeBizModal(); });
+    document.querySelectorAll("#biz-modal .steps [data-bq]").forEach(b=>b.onclick=()=>{
+      const cap=Math.min(bizRoom(),G.cash), q=document.getElementById("b-amt");
+      q.value = b.dataset.bq==="max"? cap : b.dataset.bq==="half"? Math.floor(cap/2) : Math.floor(cap/4);
+      updateBizPreview();
+    });
+    document.querySelectorAll("#p-fin [data-fin]").forEach(b=>b.onclick=()=>{
+      if(!ptrade || ptrade.kind!=="buy") return;
+      ptrade.fin=b.dataset.fin;
+      document.querySelectorAll("#p-fin [data-fin]").forEach(x=>x.classList.toggle("active",x===b));
+      renderBuyPreview();
+    });
+    document.getElementById("p-cancel").onclick=closeProp;
+    document.getElementById("p-confirm").onclick=confirmProp;
+    document.getElementById("prop-modal").addEventListener("click",e=>{ if(e.target.id==="prop-modal") closeProp(); });
+    document.getElementById("help-close").onclick=()=>document.getElementById("help-modal").hidden=true;
+    document.getElementById("help-modal").addEventListener("click",e=>{ if(e.target.id==="help-modal") e.currentTarget.hidden=true; });
+    document.getElementById("ach-close").onclick=()=>document.getElementById("ach-modal").hidden=true;
+    document.getElementById("ach-modal").addEventListener("click",e=>{ if(e.target.id==="ach-modal") e.currentTarget.hidden=true; });
+    document.getElementById("partner-cancel").onclick=()=>document.getElementById("partner-modal").hidden=true;
+    document.getElementById("partner-confirm").onclick=confirmMatch;
+    document.getElementById("lotto-close").onclick=()=>{ document.getElementById("lotto-modal").hidden=true; render(); };
+    document.getElementById("talent-cancel").onclick=()=>document.getElementById("talent-modal").hidden=true;
+    document.getElementById("talent-modal").addEventListener("click",e=>{ if(e.target.id==="talent-modal") e.currentTarget.hidden=true; });
+    document.getElementById("ask-refuse").onclick=()=>confirmAsk(false);
+    document.getElementById("ask-give").onclick=()=>confirmAsk(true);
+    document.getElementById("ask-amt").addEventListener("input",updateAskPreview);
+
+    document.querySelectorAll(".overlay").forEach(o=>o.hidden=true);
+    APP_HTML = document.getElementById("app").innerHTML;
+    newGame();
+    document.getElementById("help-modal").hidden=false;
   }
-  renderHints();
-  renderProps();
-  renderBiz();
-  renderLife();
-  renderAch();
-  drawChart();
-  document.getElementById("log").innerHTML = G.log.slice(0,30).map(l=>"<div>"+l+"</div>").join("");
-  document.getElementById("next-btn").textContent =
-    G.year>=DATA.meta.gameYears ? "結算人生 🏁" : "推進到下一年 ▶";
 }
-
-// ---- 事件綁定 ----
-// 保存主畫面原始結構，供「結算後再重生」還原（結算會覆蓋 #app 內容）
-const APP_HTML = document.getElementById("app").innerHTML;
-function bindAppEvents(){
-  document.getElementById("next-btn").onclick=nextYear;
-  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
-  document.getElementById("help-btn").onclick=()=>document.getElementById("help-modal").hidden=false;
-  document.getElementById("ach-btn").onclick=()=>{ renderAch(); document.getElementById("ach-modal").hidden=false; };
-}
-document.getElementById("next-btn").onclick=nextYear;
-document.getElementById("m-cancel").onclick=closeTrade;
-document.getElementById("m-confirm").onclick=confirmTrade;
-document.getElementById("m-qty").addEventListener("input",updatePreview);
-document.querySelectorAll(".steps [data-d]").forEach(b=>b.onclick=()=>{
-  const q=document.getElementById("m-qty");
-  q.value=Math.max(0,(parseInt(q.value)||0)+parseInt(b.dataset.d)); updatePreview();
-});
-document.querySelectorAll(".steps [data-q]").forEach(b=>b.onclick=()=>{
-  if(!trade) return;
-  const cap= trade.side==="buy"? maxBuyable(trade.id):G.holdings[trade.id];
-  const q=document.getElementById("m-qty");
-  q.value = b.dataset.q==="max"? cap : Math.floor(cap/2); updatePreview();
-});
-document.getElementById("trade-modal").addEventListener("click",e=>{ if(e.target.id==="trade-modal") closeTrade(); });
-document.getElementById("m-qty").addEventListener("keydown",e=>{ if(e.key==="Enter") confirmTrade(); });
-document.getElementById("b-cancel").onclick=closeBizModal;
-document.getElementById("b-confirm").onclick=confirmBiz;
-document.getElementById("b-amt").addEventListener("input",updateBizPreview);
-document.getElementById("b-amt").addEventListener("keydown",e=>{ if(e.key==="Enter") confirmBiz(); });
-document.getElementById("biz-modal").addEventListener("click",e=>{ if(e.target.id==="biz-modal") closeBizModal(); });
-document.querySelectorAll(".steps [data-bq]").forEach(b=>b.onclick=()=>{
-  const cap=Math.min(bizRoom(),G.cash), q=document.getElementById("b-amt");
-  q.value = b.dataset.bq==="max"? cap : b.dataset.bq==="half"? Math.floor(cap/2) : Math.floor(cap/4);
-  updateBizPreview();
-});
-document.querySelectorAll("#p-fin [data-fin]").forEach(b=>b.onclick=()=>{
-  if(!ptrade || ptrade.kind!=="buy") return;
-  ptrade.fin=b.dataset.fin;
-  document.querySelectorAll("#p-fin [data-fin]").forEach(x=>x.classList.toggle("active",x===b));
-  renderBuyPreview();
-});
-// Tab 切換
-function switchTab(name){
-  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.tab===name));
-  ["stock","prop","biz","life"].forEach(n=>document.getElementById("pane-"+n).hidden=(n!==name));
-}
-document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
-document.getElementById("p-cancel").onclick=closeProp;
-document.getElementById("p-confirm").onclick=confirmProp;
-document.getElementById("prop-modal").addEventListener("click",e=>{ if(e.target.id==="prop-modal") closeProp(); });
-document.getElementById("help-btn").onclick=()=>document.getElementById("help-modal").hidden=false;
-document.getElementById("help-close").onclick=()=>document.getElementById("help-modal").hidden=true;
-document.getElementById("help-modal").addEventListener("click",e=>{ if(e.target.id==="help-modal") e.currentTarget.hidden=true; });
-// 成就 / 人生系統綁定
-document.getElementById("ach-btn").onclick=()=>{ renderAch(); document.getElementById("ach-modal").hidden=false; };
-document.getElementById("ach-close").onclick=()=>document.getElementById("ach-modal").hidden=true;
-document.getElementById("ach-modal").addEventListener("click",e=>{ if(e.target.id==="ach-modal") e.currentTarget.hidden=true; });
-document.getElementById("partner-cancel").onclick=()=>document.getElementById("partner-modal").hidden=true;
-document.getElementById("partner-confirm").onclick=confirmMatch;
-document.getElementById("lotto-close").onclick=()=>{ document.getElementById("lotto-modal").hidden=true; render(); };
-// 才藝班 / 子女要錢
-document.getElementById("talent-cancel").onclick=()=>document.getElementById("talent-modal").hidden=true;
-document.getElementById("talent-modal").addEventListener("click",e=>{ if(e.target.id==="talent-modal") e.currentTarget.hidden=true; });
-document.getElementById("ask-refuse").onclick=()=>confirmAsk(false);
-document.getElementById("ask-give").onclick=()=>confirmAsk(true);
-document.getElementById("ask-amt").addEventListener("input",updateAskPreview);
-
-// 首次進入顯示說明
-newGame();
-document.getElementById("help-modal").hidden=false;
 </script>
 </body>
 </html>
