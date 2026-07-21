@@ -461,6 +461,16 @@ function FMTC(n){
   else            s = Math.round(a).toLocaleString();
   return (neg?"-$":"$")+s;
 }
+// 股價顯示精度：讓「現價」與「均價」用同一套精度，避免看起來對不上
+const fmtPx = x => x>=1000 ? x.toFixed(0) : x>=100 ? x.toFixed(1) : x.toFixed(2);
+// 精簡股數：持股很多時避免長數字（如 1,200,000 → 1.2M）
+function numC(n){
+  n=Math.round(n); const a=Math.abs(n);
+  if(a>=1e7) return (n/1e6).toFixed(0)+"M";
+  if(a>=1e6) return (n/1e6).toFixed(1)+"M";
+  if(a>=1e4) return (n/1e3).toFixed(0)+"K";
+  return n.toLocaleString();
+}
 
 // ---- 資料索引 ----
 const priceMap = {};
@@ -660,6 +670,11 @@ function drawTicket(boosted){
 // ---- 遊戲狀態 ----
 let G;
 function newGame(){
+  // 結算畫面會覆蓋 #app，重生前先還原主畫面結構並重新綁定其中的按鈕
+  const app=document.getElementById("app");
+  if(typeof APP_HTML==="string" && !document.getElementById("next-btn")){
+    app.innerHTML=APP_HTML; bindAppEvents();
+  }
   G={ year:1, cash:START_CASH, holdings:{}, costBasis:{}, props:[], propSeq:0,
       biz:null, bizDone:{}, netHist:[], log:[],
       ach:{}, partner:null, kids:[], kidSeq:0, successor:null, illness:null,
@@ -728,8 +743,11 @@ function openTrade(id, side){
   const p=priceOf(id,G.year); if(!p) return;
   trade={id, side};
   document.getElementById("m-title").textContent=(side==="buy"?"買進 ":"賣出 ")+stockById[id].fictionName;
+  const heldNow=G.holdings[id];
+  const avgNow = heldNow>0 ? G.costBasis[id]/heldNow : null;
   document.getElementById("m-meta").innerHTML=
-    `現價 <b>$${p}</b> ｜ 現金 ${FMT(G.cash)} ｜ 持有 ${G.holdings[id].toLocaleString()} 股`;
+    `現價 <b>$${fmtPx(p)}</b> ｜ 現金 ${FMT(G.cash)}<br>持有 ${heldNow.toLocaleString()} 股`
+    + (avgNow!=null?` ｜ 均價 <b>$${fmtPx(avgNow)}</b>（含費）`:'');
   const q=document.getElementById("m-qty");
   const def = side==="buy" ? Math.min(1000, maxBuyable(id)) : Math.min(1000, G.holdings[id]);
   q.value = def>0?def:0;
@@ -1660,16 +1678,19 @@ function render(){
          <td>—</td><td>—</td><td>0</td><td>—</td><td>—</td></tr>`);
       continue;
     }
-    const avg = held>0 ? G.costBasis[s.id]/held : null;   // 平均成本（含手續費）
-    const avgTxt = avg!=null ? (avg>=100?Math.round(avg):avg.toFixed(1)) : "—";
+    const owned = held>0;
+    const avg = owned ? G.costBasis[s.id]/held : null;    // 平均成本（含手續費）
+    const avgTxt = avg!=null ? fmtPx(avg) : "—";
     const avgCls = (avg!=null&&p) ? (p>=avg?"up":"down") : "sec";
+    const mv = p? p*held : 0;
+    const pnl = (avg!=null&&p) ? mv-G.costBasis[s.id] : null;  // 未實現損益
     body.insertAdjacentHTML("beforeend",
-      `<tr>
-        <td><span class="name">${s.fictionName}</span><br><span class="sec">${s.sector}</span></td>
-        <td>${p?p:"—"}</td>
+      `<tr${owned?' style="background:rgba(91,140,255,.08)"':''}>
+        <td><span class="name">${s.fictionName}</span>${owned?' <span class="badge" style="padding:0 6px">持有</span>':''}<br><span class="sec">${s.sector}</span></td>
+        <td>${p?fmtPx(p):"—"}</td>
         <td class="${avgCls}">${avgTxt}</td>
-        <td>${held.toLocaleString()}</td>
-        <td>${p?FMTC(p*held):"—"}</td>
+        <td>${owned?numC(held):"0"}</td>
+        <td>${owned&&p?FMTC(mv):"—"}${owned&&pnl!=null?`<br><span class="sec ${pnl>=0?'up':'down'}">${pnl>=0?'+':''}${FMTC(pnl)}</span>`:''}</td>
         <td style="white-space:nowrap">
           ${p?`<button class="buy" onclick="openTrade('${s.id}','buy')">買</button>
               <button class="sell" onclick="openTrade('${s.id}','sell')" ${held<=0?'disabled style=opacity:.35':''}>賣</button>`:"—"}
@@ -1688,6 +1709,14 @@ function render(){
 }
 
 // ---- 事件綁定 ----
+// 保存主畫面原始結構，供「結算後再重生」還原（結算會覆蓋 #app 內容）
+const APP_HTML = document.getElementById("app").innerHTML;
+function bindAppEvents(){
+  document.getElementById("next-btn").onclick=nextYear;
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>switchTab(t.dataset.tab));
+  document.getElementById("help-btn").onclick=()=>document.getElementById("help-modal").hidden=false;
+  document.getElementById("ach-btn").onclick=()=>{ renderAch(); document.getElementById("ach-modal").hidden=false; };
+}
 document.getElementById("next-btn").onclick=nextYear;
 document.getElementById("m-cancel").onclick=closeTrade;
 document.getElementById("m-confirm").onclick=confirmTrade;
