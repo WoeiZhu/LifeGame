@@ -1,0 +1,32 @@
+{
+  "name": "lifegame",
+  "version": "1.0.0",
+  "description": "",
+  "main": "build-single.js",
+  "scripts": {
+    "build:www": "node build-www.js",
+    "build:single": "node build-single.js",
+    "sync": "npm run build:www && cap sync android",
+    "apk": "node build-apk.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoeiZhu/LifeGame.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/WoeiZhu/LifeGame/issues"
+  },
+  "homepage": "https://github.com/WoeiZhu/LifeGame#readme",
+  "devDependencies": {
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^8.5.0"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.0",
+    "@capacitor/core": "^8.5.0"
+  }
+}

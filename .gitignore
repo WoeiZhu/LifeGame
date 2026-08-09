@@ -2,3 +2,18 @@ data/_cache/
 123.txt
 *.zip
 photo/
+node_modules
+
+# App 打包產物
+www/
+android/build/
+android/app/build/
+android/.gradle/
+android/local.properties
+android/capacitor-cordova-android-plugins/build/
+.gradle/
+dist/
+
+# 簽名金鑰：絕對不要進版控
+keystore/
+android/keystore.properties

@@ -2,24 +2,48 @@
 <html>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080a0e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<!-- 離線化：把 dc-runtime 的 CDN 依賴導向本地檔（見 support.js 的 cdnScriptFor / window.__resources） -->
+<script>
+window.__resources = {
+  "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "./vendor/react.production.min.js",
+  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "./vendor/react-dom.production.min.js"
+};
+</script>
 <script src="./support.js"></script>
+<script>
+// PWA 離線快取。Capacitor App 的資源本來就在 APK 內（服務於 http://localhost，無 port），
+// 不需要也不該再掛 SW，故排除。
+var inApp = !!window.Capacitor || (location.hostname === "localhost" && !location.port);
+if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !inApp) {
+  addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+}
+</script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+@font-face{
+  font-family:'Manrope';font-style:normal;font-weight:400 800;font-display:swap;
+  src:url(./vendor/manrope-latin.woff2) format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
 :root{
   --bg:#080a0e; --panel:rgba(255,255,255,.045); --panel2:rgba(255,255,255,.07);
   --line:rgba(255,255,255,.09); --txt:#eef1f7; --dim:#8b93a6;
   --up:#35d07f; --down:#ff6b6b; --gold:#f5c451; --accent:#6ea8ff;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
+html{-webkit-text-size-adjust:100%;overscroll-behavior:none}
 body{margin:0;font-size:15px;min-height:100dvh;display:flex;justify-content:center;
+  overscroll-behavior:none;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
   color:var(--txt);background:radial-gradient(1100px 760px at 50% -12%,#171d29,#080a0e 62%);
   font-family:"Manrope","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
   -webkit-font-smoothing:antialiased}
@@ -421,7 +445,10 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
           <li><b>樂透</b>：每年僅能買一次；每 10 年記憶會想起<b>明牌年</b>。</li>
         </ul>
       </div>
-      <div class="actions" style="margin-top:16px"><button id="help-close">開始遊戲</button></div>
+      <div class="actions" style="margin-top:16px">
+        <button id="help-restart" class="sell">🔄 重新開始</button>
+        <button id="help-close">開始遊戲</button>
+      </div>
     </div>
   </div>
 </div>
@@ -621,6 +648,36 @@ class Component extends DCLogic {
 
     let G;
     let APP_HTML;
+
+    // ── 存檔：G 為純資料物件，直接序列化。SAVE_V 變動時舊存檔作廢 ──
+    const SAVE_KEY = "lifegame.save";
+    const SAVE_V = 1;
+    function saveGame(){
+      if(!G) return;
+      try{ localStorage.setItem(SAVE_KEY, JSON.stringify({v:SAVE_V, G})); }
+      catch(e){ /* 無痕模式／配額滿：不影響遊玩 */ }
+    }
+    function clearSave(){
+      try{ localStorage.removeItem(SAVE_KEY); }catch(e){}
+    }
+    function loadGame(){
+      let raw;
+      try{ raw = localStorage.getItem(SAVE_KEY); }catch(e){ return null; }
+      if(!raw) return null;
+      try{
+        const o = JSON.parse(raw);
+        if(!o || o.v !== SAVE_V || !o.G || typeof o.G.year !== "number") return null;
+        // 存檔完成的局不還原，直接開新局（避免結算畫面重播造成重複計算）
+        if(o.G._over) return null;
+        // 補上存檔後才新增的股票欄位，避免舊檔缺 key 導致 NaN
+        DATA.stocks.forEach(s=>{
+          if(typeof o.G.holdings[s.id]   !== "number") o.G.holdings[s.id]=0;
+          if(typeof o.G.costBasis[s.id]  !== "number") o.G.costBasis[s.id]=0;
+        });
+        return o.G;
+      }catch(e){ return null; }
+    }
+
     function newGame(){
       const app=document.getElementById("app");
       if(typeof APP_HTML==="string" && !document.getElementById("next-btn")){
@@ -1430,6 +1487,8 @@ class Component extends DCLogic {
         (net>=0?"+":"")+FMT(net)+(G.cash<0?"（⚠ 現金透支）":""));
     }
     function endGame(cause){
+      G._over = cause || "end";
+      saveGame();
       checkAchievements();
       G.netHist.push({year:G.year, net:netWorth()});
       const net=netWorth(), mult=net/START_CASH;
@@ -1603,6 +1662,7 @@ class Component extends DCLogic {
       document.getElementById("log").innerHTML = G.log.slice(0,30).map(l=>"<div>"+l+"</div>").join("");
       document.getElementById("next-btn").textContent =
         G.year>=DATA.meta.gameYears ? "結算人生 🏁" : "推進到下一年 ▶";
+      saveGame();
     }
 
     function switchTab(name){
@@ -1674,8 +1734,24 @@ class Component extends DCLogic {
 
     document.querySelectorAll(".overlay").forEach(o=>o.hidden=true);
     APP_HTML = document.getElementById("app").innerHTML;
-    newGame();
-    document.getElementById("help-modal").hidden=false;
+
+    document.getElementById("help-restart").onclick=()=>{
+      if(!confirm("確定要放棄目前進度、重新開始一輪人生？")) return;
+      document.getElementById("help-modal").hidden=true;
+      clearSave();
+      newGame();
+    };
+
+    const saved = loadGame();
+    if(saved){
+      G = saved;
+      switchTab("home");
+      render();
+      // 有進度就不擋開場說明，想看再從 ? 按鈕開
+    }else{
+      newGame();
+      document.getElementById("help-modal").hidden=false;
+    }
   }
 }
 </script>

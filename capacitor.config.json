@@ -1,0 +1,10 @@
+{
+  "appId": "com.woeizhu.lifegame",
+  "appName": "重生投資人生",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#080a0e",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

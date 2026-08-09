@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">重生投資人生</string>
+    <string name="title_activity_main">重生投資人生</string>
+    <string name="package_name">com.woeizhu.lifegame</string>
+    <string name="custom_url_scheme">com.woeizhu.lifegame</string>
+</resources>
